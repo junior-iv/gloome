@@ -5,11 +5,13 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import re
 import gc
+import shutil
+import json
 
-from json import loads, dumps
+from contextlib import ExitStack
 from pathlib import Path
-from d3blocks import D3Blocks
-from typing import Optional, List, Union, Dict, Tuple, Set, Any, Callable
+from importlib.resources import files, as_file
+from typing import Optional, List, Union, Dict, Tuple, Set, Any, Callable, Sequence
 from Bio import Phylo, AlignIO
 from Bio.Phylo.NewickIO import Writer
 from scipy.stats import gamma, pearsonr, distributions, beta as sp_beta, kstest
@@ -29,6 +31,7 @@ eps = 5e-324
 eps2 = 1e-10
 branch_length_starts_quantity = 5
 branch_length_max_rounds = 10
+# PathLike = Union[str, Path]
 
 
 class Tree:
@@ -68,7 +71,8 @@ class Tree:
     site_patterns_source: Optional[Tuple[Tuple[str, ...], int]] = None
     branch_length_starts: Optional[List[Dict[str, Any]]] = None
     single_coefficient_fit: Optional[Dict[str, Any]] = None
-    branch_length_bounds = (1e-4, 2.0)
+    branch_length_bounds: Tuple[Union[float, np.float64, int], ...] = (1e-4, 2.0)
+    d3_structure: Optional[List[Any]] = None
 
     def __init__(self, data: Optional[Union[str, Node]] = None, node_name: Optional[str] = None, **kwargs) -> None:
         """
@@ -800,6 +804,18 @@ class Tree:
             self.clean_all()
             self.calculate_up()
 
+    def get_d3_structure(self, size_factors: Tuple[int, int] = (9, 6), recalculate: bool = False) -> List[Any]:
+        if any((recalculate, self.d3_structure is None)):
+            self.d3_structure = [self.get_json_structure(),
+                                 self.get_json_structure(return_table=True),
+                                 self.get_columns_list_for_sorting(),
+                                 {'Size factor': min(1 + self.get_leaves_count() // size_factors[0], size_factors[1])},
+                                 self.get_json_structure(return_table=True, mode='branch'),
+                                 self.get_columns_list_for_sorting(mode='branch'),
+                                 {'Sequence length': len(tuple(self.msa.values())[0])}]
+
+        return self.d3_structure
+
     def get_fasta_text(self, msa: Optional[Dict[str, str]] = None, with_internal_nodes: Optional[bool] = None) -> str:
         if with_internal_nodes:
             result = ''.join(f'>{n.name}\n{n.sequence}\n' for n in self.all_nodes_objects).strip()
@@ -839,7 +855,7 @@ class Tree:
         else:
             dict_json = self.root.node_to_json()
 
-        return loads(dumps(dict_json, cls=NpEncoder))
+        return json.loads(json.dumps(dict_json, cls=NpEncoder))
 
     def tree_to_fasta_file(self, file_name: str = 'file.fasta', with_internal_nodes: Optional[bool] = None) -> str:
         fasta_text = self.get_fasta_text(with_internal_nodes=with_internal_nodes)
@@ -1646,6 +1662,84 @@ class Tree:
 
         return file_name
 
+    def tree_to_interactive_html(self,
+                                 file_name: str = 'InteractiveTree.html',
+                                 template_path: Optional[Path] = None,
+                                 css_paths: Optional[Sequence[Path]] = None,
+                                 js_paths: Optional[Sequence[Path]] = None) -> str:
+        self.make_dir(file_name)
+        pkg_templates = files("gloome.tree.templates")
+
+        with ExitStack() as stack:
+            resolved_template: Path = (
+                Path(template_path) if template_path is not None
+                else stack.enter_context(as_file(pkg_templates / 'interactive_tree_template.html'))
+            )
+
+            resolved_css: List[Path] = (
+                [Path(p) for p in css_paths] if css_paths is not None
+                else [stack.enter_context(as_file(pkg_templates / 'tree.css'))]
+            )
+
+            resolved_js: List[Path] = (
+                [Path(p) for p in js_paths] if js_paths is not None
+                else [
+                    stack.enter_context(as_file(pkg_templates / 'd3.v7.js')),
+                    stack.enter_context(as_file(pkg_templates / 'draw_tree.js')),
+                ]
+            )
+
+            template = resolved_template.read_text(encoding='utf-8')
+            tokens = re.split(r'(<!-- INJECT_CSS -->|<!-- INJECT_DATA -->|<!-- INJECT_JS -->)', template)
+            data_list = self.get_d3_structure()
+            out_path = Path(file_name)
+
+            with out_path.open('w', encoding='utf-8') as out:
+                for token in tokens:
+                    if token == '<!-- INJECT_CSS -->':
+                        for css_path in resolved_css:
+                            out.write('<style>\n')
+                            self.copy_chunked(css_path, out)
+                            out.write('\n</style>\n')
+
+                    elif token == '<!-- INJECT_DATA -->':
+                        out.write('<script id="tree-json-data" type="application/json">\n')
+                        self.stream_json_list(data_list, out)
+                        out.write('\n</script>\n')
+
+                    elif token == '<!-- INJECT_JS -->':
+                        for js_path in resolved_js:
+                            out.write('<script>\n')
+                            self.copy_chunked(js_path, out)
+                            out.write('\n</script>\n')
+
+                    else:
+                        out.write(token)
+
+        return str(out_path)
+
+    @staticmethod
+    def copy_chunked(src_path: Path, dst_file, chunk_size: int = 1024 * 1024):
+        """Copies CSS/JS files in 1 MB chunks to minimize RAM usage."""
+        with src_path.open('r', encoding='utf-8') as src:
+            shutil.copyfileobj(src, dst_file, length=chunk_size)
+
+    @staticmethod
+    def stream_json_list(data_iterable: Sequence[Dict[str, Any]], dst_file):
+        """Streams a list of dictionaries into compact JSON with minimal memory overhead."""
+        encoder = json.JSONEncoder(ensure_ascii=False, separators=(',', ':'))
+        dst_file.write('[')
+        first = True
+        for item in data_iterable:
+            if not first:
+                dst_file.write(',')
+            first = False
+            for chunk in encoder.iterencode(item):
+                if '</' in chunk:
+                    chunk = chunk.replace('</', '<\\/')
+                dst_file.write(chunk)
+        dst_file.write(']')
+
     @staticmethod
     def _strongest_correlations(centered: np.ndarray, norms: np.ndarray, max_rows: int
                                 ) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Optional[np.ndarray], int]:
@@ -1687,13 +1781,13 @@ class Tree:
     def attributes_to_tsv(self, file_name: str = 'TreeAttributes.tsv', sep: str = '\t') -> str:
 
         self.make_dir(file_name)
-        data = loads(dumps({'π1 value': self.pi_1,
-                            'Γ distribution α value': self.alpha,
-                            'number of rate categories': self.categories_quantity,
-                            'coefficient of branch lengths': self.coefficient_bl,
-                            'rate vector': self.rate_vector,
-                            'alphabet': self.alphabet,
-                            'log likelihood': self.log_likelihood}, cls=NpEncoder))
+        data = json.loads(json.dumps({'π1 value': self.pi_1,
+                                      'Γ distribution α value': self.alpha,
+                                      'number of rate categories': self.categories_quantity,
+                                      'coefficient of branch lengths': self.coefficient_bl,
+                                      'rate vector': self.rate_vector,
+                                      'alphabet': self.alphabet,
+                                      'log likelihood': self.log_likelihood}, cls=NpEncoder))
         df = pd.DataFrame({k: ((v, ) if isinstance(v, (set, tuple, list)) else v) for k, v in data.items()
                            if v is not None}, index=[0])
         df.to_csv(file_name, sep=sep, index=False, float_format='%.8f', chunksize=50000)
@@ -1791,72 +1885,6 @@ class Tree:
                 plt.close()
 
         return file_names
-
-    def tree_to_interactive_html(self, file_name: str = 'InteractiveTree.svg', taking_into_coefficient: bool = True
-                                 ) -> str:
-        self.make_dir(file_name)
-        self.calculate_tree()
-        self.calculate_ancestral_sequence()
-        size_factor = min(1 + self.get_leaves_count() // 9, 6)
-        columns, lists, decimals = self.get_columns(mode='tree_html', taking_into_coefficient=taking_into_coefficient)
-        df = self.tree_to_table(columns=columns, distance_type=float, filters={'node_type': ['leaf', 'node', 'root']},
-                                list_type=list, taking_into_coefficient=taking_into_coefficient, lists=lists,
-                                decimals=decimals)
-        df_copy = df.copy()
-        del df['sequence'], df['node_type'], df['prob_characters']
-        df = df.iloc[1:]
-
-        d3 = D3Blocks(verbose=60, chart='tree', frame=False)
-        d3.set_node_properties(df)
-
-        d3.font = {'size': 12}
-        d3.hierarchy = [i for i in range(1, len(df_copy.T.count()) + 1)]
-        d3.title = 'Phylogenetic tree'
-        d3.filepath = file_name
-        d3.figsize = (500, 500)
-        d3.showfig, d3.overwrite, d3.reset_properties, d3.save_button = True, True, True, True
-        d3.notebook = False
-        d3.config = d3.chart.set_config(config=d3.config, filepath=d3.filepath, font=d3.font, title=d3.title,
-                                        margin={'top': 20, 'right': 40, 'bottom': 20, 'left': 40},
-                                        showfig=d3.showfig, overwrite=d3.overwrite, figsize=d3.figsize,
-                                        reset_properties=d3.reset_properties, notebook=d3.notebook,
-                                        hierarchy=d3.hierarchy, save_button=d3.save_button)
-
-        colors = ['crimson', 'orangered', 'darkorange', 'gold', 'yellowgreen', 'forestgreen', 'mediumturquoise',
-                  'dodgerblue', 'slateblue', 'darkviolet']
-        colors_as = {'A': 'crimson', 'L': 'darkorange', 'G': 'forestgreen', 'P': 'slateblue'}
-        for i in df_copy.T:
-            ancestral_sequence = ''
-            sequence = ''.join([self.draw_cell_html_table(colors[self.get_integer(self.get_shown_character(j))], j)
-                                for j in df_copy['sequence'][i]])
-            sequence = self.draw_row_html_table('Sequence', sequence)
-            probability_coefficient = ''.join([self.draw_cell_html_table(colors[self.get_integer(j)], f'{j:.3f}')
-                                              for j in df_copy['prob_characters'][i]])
-            probability_coefficient = self.draw_row_html_table('Probability coefficient', probability_coefficient)
-            if df_copy['node_type'][i] != 'root':
-                ancestral_sequence = ''.join([self.draw_cell_html_table(colors_as[self.get_shown_character(j)], j)
-                                              for j in df_copy['ancestral_sequence'][i]])
-                ancestral_sequence = self.draw_row_html_table('Ancestral Comparison', ancestral_sequence)
-            if df_copy['node_type'][i] != 'leaf':
-                if df_copy['node_type'][i] == 'node':
-                    d3.node_properties.get(df_copy['target'][i])['color'] = 'darkorange'
-                    d3.node_properties.get(df_copy['target'][i])['size'] = 15 / size_factor
-                if df_copy['node_type'][i] == 'root':
-                    d3.node_properties.get(df_copy['target'][i])['color'] = 'firebrick'
-                    d3.node_properties.get(df_copy['target'][i])['size'] = 20 / size_factor
-            else:
-                d3.node_properties.get(df_copy['target'][i])['color'] = 'forestgreen'
-                d3.node_properties.get(df_copy['target'][i])['size'] = 10 / size_factor
-            distance = f'<td class="h7 w-auto text-center">{df_copy["weight"][i]}</td>'
-            info = (f'{self.draw_row_html_table("Distance", distance)}{sequence}{probability_coefficient}'
-                    f'{ancestral_sequence}')
-            d3.node_properties.get(df_copy['target'][i])['tooltip'] = self.draw_html_table(info)
-            d3.font.update({'type': 'Anonymous Pro'})
-
-        d3.set_edge_properties(df)
-        d3.show()
-
-        return file_name
 
     def tree_to_graph(self, file_name: str = 'graph.svg', file_extensions: Optional[Union[str, Tuple[str, ...]]] = None
                       ) -> Union[str, Dict[str, str]]:
@@ -2806,7 +2834,7 @@ class Tree:
             result = {'List for sorting': ['Parent node', 'Child node', 'Branch length', 'Gain probability',
                                            'Loss probability']}
 
-        return loads(dumps(result, cls=NpEncoder).replace(f'\'', r'"'))
+        return json.loads(json.dumps(result, cls=NpEncoder).replace(f'\'', r'"'))
 
     @staticmethod
     def get_random_name(lenght: int = 24) -> str:
@@ -2836,12 +2864,13 @@ class Tree:
                     return alphabet
 
     @staticmethod
-    def find_dict_in_iterable(iterable: List[Union[Dict[str, Union[float, np.float64, bool, str, np.ndarray,
-                                             List[float], List[np.float64]]], Node]], key: str,
+    def find_dict_in_iterable(data_iterable: List[Union[Dict[str, Union[float, np.float64, bool, str, np.ndarray,
+                                                  List[float], List[np.float64]]], Node]],
+                              key: str,
                               value: Optional[Union[float, bool, str, List[float]]] = None
                               ) -> Dict[str, Union[float, np.float64, bool, str, np.ndarray, List[float],
                                         List[np.float64]]]:
-        for index, dictionary in enumerate(iterable):
+        for index, dictionary in enumerate(data_iterable):
             if key in dictionary and (True if value is None else dictionary[key] == value):
                 return dictionary
 

@@ -96,6 +96,12 @@ gloome
 │   │   ├── design_functions.py
 │   │   └── service_functions.py
 │   ├── tree
+│   │   ├── templates
+│   │   │   ├── __init__.py
+│   │   │   ├── d3.v7.js
+│   │   │   ├── draw_tree.js
+│   │   │   ├── interactive_tree_template.html
+│   │   │   └── tree.css
 │   │   ├── __init__.py
 │   │   ├── node.py
 │   │   ├── npencoder.py

@@ -187,7 +187,7 @@ def execute_all_actions(newick_tree: Union[str, Tree], file_path: Union[str, Pat
     # modes.pop(modes.index('compute_likelihood_of_tree'))
     # modes.pop(modes.index('create_all_file_types'))
     if actions is None or actions.get('draw_tree', False):
-        result_data.update({'draw_tree': draw_tree(newick_tree)})
+        result_data.update({'draw_tree': newick_tree.get_d3_structure()})
     if actions is None or actions.get('compute_likelihood_of_tree', False):
         result_data.update({'compute_likelihood_of_tree': compute_likelihood_of_tree(newick_tree)})
     if actions is None or actions.get('create_all_file_types', False):
@@ -247,8 +247,7 @@ def create_all_file_types(newick_tree: Union[str, Tree], file_path: Union[str, P
 
     if selected_files.get('file_interactive_tree_html', False):
         result.update({'Interactive tree (html)':
-                       newick_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html',
-                                                            taking_into_coefficient=taking_into_coefficient)})
+                       newick_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html')})
     if selected_files.get('file_newick_tree_png', False):
         result.update(newick_tree.tree_to_visual_format(file_name=f'{file_path}/VisualTree.svg',
                                                         with_internal_nodes=with_internal_nodes,
