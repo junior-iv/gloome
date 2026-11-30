@@ -1,5 +1,31 @@
 from app.http_utils import *
 
+ALLOWED_FILE_DIRS = (OUT_DIR, LOGS_DIR)
+
+
+def resolve_allowed_file(raw_path: str) -> Optional[Path]:
+    """
+    Resolve `raw_path` (symlinks and `..` included) and return it only if it is an existing file inside one of
+    `ALLOWED_FILE_DIRS`; otherwise return None.
+    """
+    if not raw_path or '\x00' in raw_path:
+        return None
+    try:
+        file_path = Path(raw_path).resolve(strict=True)
+    except (OSError, RuntimeError):
+        return None
+    if not file_path.is_file():
+        return None
+    for directory in ALLOWED_FILE_DIRS:
+        try:
+            allowed_dir = directory.resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if file_path.is_relative_to(allowed_dir):
+            return file_path
+
+    return None
+
 
 @app.route('/')
 @app.route('/index', methods=['GET'])
@@ -94,7 +120,9 @@ def get_leaves():
 @app.route('/get_file', methods=['GET'])
 def get_file():
     if request.method == 'GET':
-        file_path = Path(request.args.get('file_path', ''))
+        file_path = resolve_allowed_file(request.args.get('file_path', ''))
+        if file_path is None:
+            abort(404)
         if request.args.get('mode', 'view') == 'view':
             file_extension = file_path.suffix[1:]
             if file_extension in ('html', 'htm'):

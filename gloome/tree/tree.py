@@ -804,13 +804,18 @@ class Tree:
             self.clean_all()
             self.calculate_up()
 
-    def get_d3_structure(self, size_factors: Tuple[int, int] = (9, 6), recalculate: bool = False) -> List[Any]:
+    def get_d3_structure(self, size_factors: Tuple[int, int] = (9, 6),
+                         recalculate: bool = False,
+                         taking_into_coefficient: bool = True) -> List[Any]:
         if any((recalculate, self.d3_structure is None)):
-            self.d3_structure = [self.get_json_structure(),
-                                 self.get_json_structure(return_table=True),
+            self.d3_structure = [self.get_json_structure(taking_into_coefficient=taking_into_coefficient),
+                                 self.get_json_structure(taking_into_coefficient=taking_into_coefficient,
+                                                         return_table=True),
                                  self.get_columns_list_for_sorting(),
                                  {'Size factor': min(1 + self.get_leaves_count() // size_factors[0], size_factors[1])},
-                                 self.get_json_structure(return_table=True, mode='branch'),
+                                 self.get_json_structure(taking_into_coefficient=taking_into_coefficient,
+                                                         return_table=True,
+                                                         mode='branch'),
                                  self.get_columns_list_for_sorting(mode='branch'),
                                  {'Sequence length': len(tuple(self.msa.values())[0])}]
 
@@ -853,7 +858,7 @@ class Tree:
                     dict_row.update({key: table[key][row]})
                 dict_json.update({table[column_name][row]: dict_row})
         else:
-            dict_json = self.root.node_to_json()
+            dict_json = self.root.node_to_json(taking_into_coefficient=taking_into_coefficient)
 
         return json.loads(json.dumps(dict_json, cls=NpEncoder))
 

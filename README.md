@@ -432,11 +432,18 @@ Each note gives the actual numbers of the run, for example: "Showing the 2,000,0
 q-value) out of N: cut due to the table size limit of 2,000,000 rows.", where N is the number of pairs tested in
 that run.
 
+### Interactive tree HTML
+
+| File                   | Contents                                                                                                            |
+|------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `InteractiveTree.html` | Standalone interactive tree that opens in a browser (off by default).                                               |
+
+How to use `InteractiveTree.html`: [Interactive tree](#interactive-tree), [Single-position view](#single-position-view), [Saving the tree as PNG](#saving-the-tree-as-png).
+
 ### Other files
 
 | File                   | Contents                                                                                                                                                     |
 |------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `InteractiveTree.html` | Standalone interactive tree that opens in a browser (off by default).                                                                                        |
 | `VisualTree.png`       | Static picture of the tree (off by default).                                                                                                                 |
 | `notes.json`           | Notes for the outputs that were capped or simplified, see [Notes on capped outputs](#notes-on-capped-outputs). Written only when there is at least one note. |                    
 | `*.log`                | Log of the run, with parameters and timings.                                                                                                                 |
@@ -470,7 +477,7 @@ The results page has four parts.
 
 **Log-likelihood bar.** Shows the total log-likelihood of the tree. Click it to copy the value to the clipboard.
 
-**Interactive tree.**
+#### Interactive tree
 
 * Node colors: red = root, orange = internal node, green = leaf.
 * **Hover over a node** to see a short summary of the node in a tooltip. The node grows and changes color.

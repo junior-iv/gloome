@@ -18,17 +18,10 @@
 
 {% block content %}
 {{ super() }}
-{#<script src="https://d3js.org/d3.v7.js"></script>#}
-{#            <script src="https://d3js.org/d3.v4.js"></script>#}
+{#  <script src="https://d3js.org/d3.v7.js"></script>#}
+{#  <script src="https://d3js.org/d3.v4.js"></script>#}
 
 <div id="wrapper" class="wrapper align-content-center justify-content-center">
-{#    <div class="scroll-text text-info text-center">Scroll to down</div>#}
-{#    <div class="aarrow one">#}
-{#        <div class="m-2">{{nwt.arrow(4, 'lightskyblue', 36, 36)}}</div>#}
-{#    </div>#}
-{#    <div class="aarrow two">#}
-{#        <div class="m-2">{{nwt.arrow(4, 'lightskyblue', 36, 36)}}</div>#}
-{#    </div>#}
 </div>
 
 <div class="d-flex flex-column justify-content-center h-100 w-100">
@@ -58,7 +51,7 @@
                 </div>
             </div>
             <div class="box gap-2 flex-row text-success h7 m-0">
-                <div class="d-flex w-60 flex-column">
+                <div class="d-flex w-50 flex-column">
                     <div class="align-content-end d-flex flex-column rounded-3 btn btn-outline-success bg-success-subtle">
                         <label for="showDistanceToParent" class="h6 container-checkbox">
                             <input value="1" id="showDistanceToParent" name="showDistanceToParent" onchange="reDrawPhylogeneticTree()"
@@ -68,7 +61,7 @@
                         </label>
                     </div>
                 </div>
-                <div class="d-flex w-40 flex-column">
+                <div class="d-flex w-50 flex-column">
                     <div class="align-content-end d-flex flex-column rounded-3 btn btn-outline-success bg-success-subtle">
                         <label for="isRadialTree" class="h6 container-checkbox">
                             <input value="1" id="isRadialTree" name="isRadialTree" onchange="reDrawPhylogeneticTree()"
@@ -393,36 +386,6 @@
                                 </div>
                             </details>
                         </div>
-{#                        <div class="box flex-column h-auto w-100 p-2">#}
-{#                            <details class="subdetails">#}
-{#                                <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">#}
-{#                                <span class="subarrow">▽</span>#}
-{#                                    E-mail#}
-{#                                </summary>#}
-{#                                <div class="box flex-row h-auto w-100 m-2">#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <label for="eMail" class="h6 text-start text-success-emphasis ms-3">e-mail</label>#}
-{#                                    </div>#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <input value="{{e_mail}}" id="eMail" name="eMail"#}
-{#                                               title="e-mail" type="email" pattern=".+@example\.com" required#}
-{#                                               onchange="validateInputEMail(this.id)"#}
-{#                                               class="form-control rounded-pill"#}
-{#                                        />#}
-{#                                    </div>#}
-{#                                </div>#}
-{#                                <div class="box flex-row h-auto w-100 m-2">#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <label for="isDoNotUseEMail" class="h6 text-start text-success-emphasis ms-3">don`t use e-mail</label>#}
-{#                                    </div>#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <input id="isDoNotUseEMail" name="isDoNotUseEMail" onchange="onChangingCheckbox(this.id, this.checked)"#}
-{#                                               type="checkbox" class="form-check-input rounded-1"#}
-{#                                        />#}
-{#                                    </div>#}
-{#                                </div>#}
-{#                            </details>#}
-{#                        </div>#}
                         <div class="box flex-column h-auto w-100 p-2">
                             <details class="subdetails">
                                 <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">
@@ -463,26 +426,6 @@
                                 </div>
                             </details>
                         </div>
-{#                        <div class="box flex-column h-auto w-100 p-2">#}
-{#                            <details class="subdetails">#}
-{#                                <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">#}
-{#                                <span class="subarrow">▽</span>#}
-{#                                    Simulation datasets#}
-{#                                </summary>#}
-{#                                <div class="box flex-row h-auto w-100 m-2">#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <label for="numberDatasets" class="h6 text-start text-success-emphasis ms-3">number of datasets</label>#}
-{#                                    </div>#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <input value="{{number_datasets}}" id="numberDatasets" name="numberDatasets"#}
-{#                                               title="The value must be between 1 and 1000" type="number" min="1" max="1000" step="1"#}
-{#                                               onchange="validateInput(this.id, {{number_datasets}})"#}
-{#                                               class="form-control rounded-pill"#}
-{#                                        />#}
-{#                                    </div>#}
-{#                                </div>#}
-{#                            </details>#}
-{#                        </div>#}
                         <div class="box flex-column h-auto w-100 p-2">
                             <details class="subdetails">
                                 <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">
@@ -773,199 +716,20 @@
                     </div>
                 </details>
             </div>
-{#            <div class="d-flex flex-column text-center w-100 pt-1 px-2">#}
-{#                <details open>#}
-{#                    <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#                    <span class="arrow">▼</span>#}
-{#                    Advanced Actions#}
-{#                    </summary>#}
-{#                    <div class="box w-100 flex-column">#}
-{#                        <div class="box flex-column h-auto w-100 p-2">#}
-{#                            <details class="subdetails">#}
-{#                                <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">#}
-{#                                <span class="subarrow">▽</span>#}
-{#                                    send reports#}
-{#                                </summary>#}
-{#                                <div class="box flex-row h-auto w-100 m-2">#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <input id="sendReports" name="sendReports" type="button" class="h-100 w-100 form-control btn btn-outline-success bg-success-subtle rounded-3"#}
-{#                                              value="send reports" onclick="sendReports()"/>#}
-{#                                    </div>#}
-{#                                </div>#}
-{#                            </details>#}
-{#                        </div>#}
-{#                    </div>#}
-{#                </details>#}
-{#            </div>#}
-{#            <div class="d-flex flex-column text-center w-100 pt-1 px-2">#}
-{#                <details open>#}
-{#                    <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#                    <span class="arrow">▼</span>#}
-{#                    Advanced Actions#}
-{#                    </summary>#}
-{#                    <div class="box w-100 flex-column">#}
-{#                        <div class="box flex-column h-auto w-100 p-2">#}
-{#                            <details class="subdetails">#}
-{#                                <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">#}
-{#                                <span class="subarrow">▽</span>#}
-{#                                    read JSON response file#}
-{#                                </summary>#}
-{#                                <div class="box flex-row h-auto w-100 m-2">#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <label for="eMail" class="h6 text-start text-success-emphasis ms-3">read JSON response file</label>#}
-{#                                    </div>#}
-{#                                    <div class="w-48 text-start">#}
-{#                                        <input id="jsonFile" name="jsonFile" type="file" accept=".json"#}
-{#                                               title="read JSON response file" class="form-control rounded-pill"#}
-{#                                               onchange="readJson(this.id)"/>#}
-{#                                    </div>#}
-{#                                </div>#}
-{#                            </details>#}
-{#                        </div>#}
-{#                    </div>#}
-{#                </details>#}
-{#            </div>#}
             <div class="d-flex h-100 flex-column text-center w-100 px-2 mt-2">
                 <input id="theButton" name="theButton" type="button" class="h-100 w-100 form-control btn btn-outline-success bg-success-subtle rounded-3"
                       value="SUBMIT" onclick="makeTree(0)"/>
             </div>
         </div>
     </div>
-{#    <div id="result" class="d-flex flex-column w-auto h-auto bg-light rounded-3 p-3 mx-3">#}
-{#        <div id="logLikelihood" class="d-flex text-start w-100 px-2">#}
-{#            <div class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill" onclick="copyValue('logLikelihoodValue')">#}
-{#                Tree Log-Likelihood: <span id="logLikelihoodValue" onclick="copyValue(this.id)">-192.82252052877115</span>#}
-{#            </div>#}
-{#        </div>#}
-{#        <div id="nodeInfo" class="d-flex flex-column text-start w-100 px-2"><details open="">#}
-{#            <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#            Node information</summary>#}
-{#            <table class="w-97 m-3 p-4 h7"><tbody><tr><th class="p-2 w-auto tborder-2">Name</th><th class="p-2 w-auto"></th><td class="w-auto text-center">N4</td></tr><tr><th class="p-2 w-auto tborder-2">Node type</th><th class="p-2 w-auto"></th><td class="w-auto text-center">node</td></tr><tr><th class="p-2 w-auto tborder-2">Distance to parent</th><th class="p-2 w-auto"></th><td class="w-auto text-center">0.2</td></tr><tr><th class="p-2 w-auto tborder-2">Sequence</th><th class="p-2 w-auto"></th><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td></tr><tr><th class="p-2 w-auto tborder-2">Probability coefficient</th><th class="p-2 w-auto"></th><td style="color: forestgreen" class="w-auto text-center">0.523</td><td style="color: slateblue" class="w-auto text-center">0.846</td><td style="color: slateblue" class="w-auto text-center">0.852</td><td style="color: slateblue" class="w-auto text-center">0.853</td><td style="color: slateblue" class="w-auto text-center">0.809</td><td style="color: darkviolet" class="w-auto text-center">0.957</td><td style="color: slateblue" class="w-auto text-center">0.870</td><td style="color: slateblue" class="w-auto text-center">0.812</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: forestgreen" class="w-auto text-center">0.574</td><td style="color: forestgreen" class="w-auto text-center">0.528</td><td style="color: mediumturquoise" class="w-auto text-center">0.683</td><td style="color: forestgreen" class="w-auto text-center">0.510</td><td style="color: mediumturquoise" class="w-auto text-center">0.610</td><td style="color: darkviolet" class="w-auto text-center">0.962</td><td style="color: mediumturquoise" class="w-auto text-center">0.638</td><td style="color: slateblue" class="w-auto text-center">0.831</td><td style="color: slateblue" class="w-auto text-center">0.867</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: dodgerblue" class="w-auto text-center">0.783</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: slateblue" class="w-auto text-center">0.840</td><td style="color: slateblue" class="w-auto text-center">0.837</td><td style="color: dodgerblue" class="w-auto text-center">0.734</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: dodgerblue" class="w-auto text-center">0.739</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: darkviolet" class="w-auto text-center">0.997</td></tr><tr><th class="p-2 w-auto tborder-2">Ancestral Comparison</th><th class="p-2 w-auto"></th><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td></tr></tbody></table></details>#}
-{#        </div>#}
-{#        <div id="fileList" class="d-flex flex-column text-start w-100 px-2"><details open="">#}
-{#            <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#            View/Download Results</summary>#}
-{#            <table class="w-97 m-3 p-4 h7">#}
-{#            <tbody><tr><th class="p-1 w-auto">Archive (zip):	</th><th class="p-1 w-auto">Interactive tree (html):	</th><th class="p-1 w-auto">Newick tree (png):	</th><th class="p-1 w-auto">Table of nodes (tsv):	</th><th class="p-1 w-auto">log-Likelihood (tsv):	</th></tr>#}
-{#            <tr><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2F17561985063212.zip&amp;mode=view" target="_blank">view</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Finteractive_tree.html&amp;mode=view" target="_blank">view</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Fvisual_tree.png&amp;mode=view" target="_blank">view</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Fnode_results.tsv&amp;mode=view" target="_blank">view</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Flog_likelihood.tsv&amp;mode=view" target="_blank">view</a></th></tr>#}
-{#            <tr><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2F17561985063212.zip&amp;mode=download" target="_blank">download</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Finteractive_tree.html&amp;mode=download" target="_blank">download</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Fvisual_tree.png&amp;mode=download" target="_blank">download</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Fnode_results.tsv&amp;mode=download" target="_blank">download</a></th><th class="p-1 w-auto"><a class="w-auto mw-auto form-control btn btn-outline-link rounded-pill" href="/get_file?file_path=%2Flsweb%2Frodion%2Fgloome%2Fresults%2Fout%2F17561985063212%2Flog_likelihood.tsv&amp;mode=download" target="_blank">download</a></th></tr>#}
-{#            </tbody></table></details>#}
-{#        </div>#}
-{#    </div>#}
-{#            {{nwt.arrow(9)}}#}
-{#        <div class="w-100 form-control box flex-row text-center bg-warning-subtle bg-opacity-75 text-success h2">#}
-{#            {{nwt.arrow(2, 'maroon', 48, 48)}}#}
-{#        </div>#}
     <div id="result" style="visibility: hidden" class="d-flex gap-2 flex-column w-auto h-auto bg-light rounded-3 p-3 mx-3">
         <div id="nodeInfo" class="d-flex gap-2 flex-column text-start w-100 px-2">
-{#            <details open>#}
-{#                <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#                Node information</summary>#}
-{#                <table id="tooltip" class="w-97 m-3 p-4 h7"><tbody><tr><th class="p-2 w-auto tborder-2">Name</th><th class="p-2 w-auto"></th><td class="w-auto text-center">N4</td></tr><tr><th class="p-2 w-auto tborder-2">Node type</th><th class="p-2 w-auto"></th><td class="w-auto text-center">node</td></tr><tr><th class="p-2 w-auto tborder-2">Distance to parent</th><th class="p-2 w-auto"></th><td class="w-auto text-center">0.2</td></tr><tr><th class="p-2 w-auto tborder-2">Sequence</th><th class="p-2 w-auto"></th><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td></tr><tr><th class="p-2 w-auto tborder-2">Probability coefficient</th><th class="p-2 w-auto"></th><td style="color: forestgreen" class="w-auto text-center">0.523</td><td style="color: slateblue" class="w-auto text-center">0.846</td><td style="color: slateblue" class="w-auto text-center">0.852</td><td style="color: slateblue" class="w-auto text-center">0.853</td><td style="color: slateblue" class="w-auto text-center">0.809</td><td style="color: darkviolet" class="w-auto text-center">0.957</td><td style="color: slateblue" class="w-auto text-center">0.870</td><td style="color: slateblue" class="w-auto text-center">0.812</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: forestgreen" class="w-auto text-center">0.574</td><td style="color: forestgreen" class="w-auto text-center">0.528</td><td style="color: mediumturquoise" class="w-auto text-center">0.683</td><td style="color: forestgreen" class="w-auto text-center">0.510</td><td style="color: mediumturquoise" class="w-auto text-center">0.610</td><td style="color: darkviolet" class="w-auto text-center">0.962</td><td style="color: mediumturquoise" class="w-auto text-center">0.638</td><td style="color: slateblue" class="w-auto text-center">0.831</td><td style="color: slateblue" class="w-auto text-center">0.867</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: dodgerblue" class="w-auto text-center">0.783</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: slateblue" class="w-auto text-center">0.840</td><td style="color: slateblue" class="w-auto text-center">0.837</td><td style="color: dodgerblue" class="w-auto text-center">0.734</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: dodgerblue" class="w-auto text-center">0.739</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: darkviolet" class="w-auto text-center">0.997</td></tr><tr><th class="p-2 w-auto tborder-2">Ancestral Comparison</th><th class="p-2 w-auto"></th><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td></tr></tbody></table>#}
-{#            </details>#}
         </div>
         <div id="branchInfo" class="d-flex gap-2 flex-column text-start w-100 px-2">
-{#            <details open>#}
-{#                <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#                Node information</summary>#}
-{#                <table id="tooltip" class="w-97 m-3 p-4 h7"><tbody><tr><th class="p-2 w-auto tborder-2">Name</th><th class="p-2 w-auto"></th><td class="w-auto text-center">N4</td></tr><tr><th class="p-2 w-auto tborder-2">Node type</th><th class="p-2 w-auto"></th><td class="w-auto text-center">node</td></tr><tr><th class="p-2 w-auto tborder-2">Distance to parent</th><th class="p-2 w-auto"></th><td class="w-auto text-center">0.2</td></tr><tr><th class="p-2 w-auto tborder-2">Sequence</th><th class="p-2 w-auto"></th><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: crimson" class="w-auto text-center">0</td><td style="color: darkviolet" class="w-auto text-center">1</td></tr><tr><th class="p-2 w-auto tborder-2">Probability coefficient</th><th class="p-2 w-auto"></th><td style="color: forestgreen" class="w-auto text-center">0.523</td><td style="color: slateblue" class="w-auto text-center">0.846</td><td style="color: slateblue" class="w-auto text-center">0.852</td><td style="color: slateblue" class="w-auto text-center">0.853</td><td style="color: slateblue" class="w-auto text-center">0.809</td><td style="color: darkviolet" class="w-auto text-center">0.957</td><td style="color: slateblue" class="w-auto text-center">0.870</td><td style="color: slateblue" class="w-auto text-center">0.812</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: forestgreen" class="w-auto text-center">0.574</td><td style="color: forestgreen" class="w-auto text-center">0.528</td><td style="color: mediumturquoise" class="w-auto text-center">0.683</td><td style="color: forestgreen" class="w-auto text-center">0.510</td><td style="color: mediumturquoise" class="w-auto text-center">0.610</td><td style="color: darkviolet" class="w-auto text-center">0.962</td><td style="color: mediumturquoise" class="w-auto text-center">0.638</td><td style="color: slateblue" class="w-auto text-center">0.831</td><td style="color: slateblue" class="w-auto text-center">0.867</td><td style="color: mediumturquoise" class="w-auto text-center">0.626</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: dodgerblue" class="w-auto text-center">0.783</td><td style="color: dodgerblue" class="w-auto text-center">0.772</td><td style="color: slateblue" class="w-auto text-center">0.840</td><td style="color: slateblue" class="w-auto text-center">0.837</td><td style="color: dodgerblue" class="w-auto text-center">0.734</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: dodgerblue" class="w-auto text-center">0.739</td><td style="color: mediumturquoise" class="w-auto text-center">0.692</td><td style="color: darkviolet" class="w-auto text-center">0.997</td></tr><tr><th class="p-2 w-auto tborder-2">Ancestral Comparison</th><th class="p-2 w-auto"></th><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: forestgreen" class="w-auto text-center">G</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: slateblue" class="w-auto text-center">P</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: crimson" class="w-auto text-center">A</td><td style="color: darkorange" class="w-auto text-center">L</td><td style="color: slateblue" class="w-auto text-center">P</td></tr></tbody></table>#}
-{#            </details>#}
         </div>
         <div id="logLikelihood" class="d-flex gap-2 flex-column text-start w-100 px-2">
-{#            <div class="w-100 flex-row form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill" onclick="copyValue('logLikelihoodValue', 7)" title="click here to copy the value of log-likelihood to the clipboard">#}
-{#                Log-likelihood of the phylogenetic tree: <input id="logLikelihoodValue" title="click here to copy the value of log-likelihood to the clipboard" class="btn btn-outline-success bg-success-subtle border-0 p-0 fw-semibold" onclick="copyValue(this.id, 7)" name="Log-likelihood of the phylogenetic tree" type="submit" value="-1.9274682511963857">#}
-{#            </div>#}
         </div>
         <div id="fileList" class="d-flex gap-2 flex-column text-start w-100 px-2 h7">
-{#            <details open="">#}
-{#                <summary class="w-100 form-control btn btn-outline-success bg-success-subtle text-success border-0 rounded-pill">#}
-{#                <span class="arrow">▼</span>#}
-{#                View/Download Results#}
-{#                </summary>#}
-{#                <div class="grid-container my-2">#}
-{#                    <div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Log-likelihood (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FLogLikelihood.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FLogLikelihood.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Table of nodes (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FNodes.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FNodes.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Table of branches (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBranches.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBranches.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Branch position probabilities (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBranchPositionProbabilities.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBranchPositionProbabilities.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Table of coevolution (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FCoevolution.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FCoevolution.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Parsimony and homoplasy scores (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FParsimonyAndHomoplasyScores.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FParsimonyAndHomoplasyScores.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Table of posterior rates (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPosteriorRates.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPosteriorRates.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Table of pearson correlation (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPearsonCorrelation.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPearsonCorrelation.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Tree attributes (tsv)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FTreeAttributes.tsv&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FTreeAttributes.tsv&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Phylogenetic tree (nwk)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPhylogeneticTree.nwk&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPhylogeneticTree.nwk&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">All-nodes (fasta)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FAllNodes.fasta&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FAllNodes.fasta&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Simulated datasets (fastas)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FSimulatedDatasets.fastas&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FSimulatedDatasets.fastas&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Log-File (log)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Flogs%2F17953560889765.log&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Flogs%2F17953560889765.log&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Barplot of correlation (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBarplotOfCorrelation.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBarplotOfCorrelation.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Plot of correlation by rate-bin (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FCorrelationByRateBin.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FCorrelationByRateBin.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Plot of distribution of correlation (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FDistributionOfCorrelation.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FDistributionOfCorrelation.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Phylogenetic distance matrix (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPhylogeneticDistanceMatrix.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FPhylogeneticDistanceMatrix.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Sequence identity matrix (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FSequenceIdentityMatrix.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FSequenceIdentityMatrix.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Binary mapping (svg)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBinaryMapping.svg&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2FBinaryMapping.svg&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div><div class="grid-container-2" title="">#}
-{#                        <div class="p-1 w-auto text-secondary">Archive (zip)</div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-warning zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2F17953560889765.zip&amp;mode=download" target="_blank">download</a></div>#}
-{#                        <div class="p-1 w-auto"><a class="w-auto mw-auto form-control bg-secondary-subtle btn btn-info zoomable-element border-1 rounded-pill" href="https://gloome.tau.ac.il/get_file?file_path=%2Fgloome%2Fresults%2Fout%2F17953560889765%2F17953560889765.zip&amp;mode=view" target="_blank">view</a></div>#}
-{#                    </div>#}
-{#                </div>#}
-{#            </details>#}
         </div>
         <div id="errorMessage" class="d-flex gap-2 flex-column text-start w-100 px-2">
         </div>

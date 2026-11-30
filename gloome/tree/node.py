@@ -447,13 +447,14 @@ class Node:
 
         return p_identity, p_mutation
 
-    def node_to_json(self) -> Dict[str, Union[str, List[Any], float, np.float64, np.ndarray]]:
-        dict_json = {'name': self.name, 'distance': f'{float(self.distance_to_father)}'}
+    def node_to_json(self, taking_into_coefficient: bool = True
+                     ) -> Dict[str, Union[str, List[Any], float, np.float64, np.ndarray]]:
+        dict_json = {'name': self.name, 'distance': f'{float(self.get_distance_to_father(taking_into_coefficient))}'}
 
         if self.children:
             dict_json.update({'children': []})
             for child in self.children:
-                dict_json['children'].append(child.node_to_json())
+                dict_json['children'].append(child.node_to_json(taking_into_coefficient=taking_into_coefficient))
 
         return dict_json
 

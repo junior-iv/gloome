@@ -24,10 +24,7 @@
     flex-direction: row;
 }
 
-#output-files, #command-line-usage, #gloome-gain-loss-mapping-engine, #features, #project-structure, #input,
-#installation, #required-parameters, #optional-parameters, #model-and-likelihood, #per-branch-branch-lengths,
-#gain-and-loss, #co-evolution-copap, #parsimony, #other-files, #webserver, #running-an-analysis, #results-page,
-#loading-previous-results, #citing, #bibtex, #contact
+.anchor
 {
   scroll-margin-top: 80px;
 }
@@ -2463,7 +2460,9 @@ figure {
 
 table {
     caption-side: bottom;
-    border-collapse: collapse
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    margin-top: .5rem;
 }
 
 caption {
