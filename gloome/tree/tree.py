@@ -8,6 +8,7 @@ import gc
 import shutil
 import json
 
+from operator import attrgetter
 from contextlib import ExitStack
 from pathlib import Path
 from importlib.resources import files, as_file
@@ -31,7 +32,6 @@ eps = 5e-324
 eps2 = 1e-10
 branch_length_starts_quantity = 5
 branch_length_max_rounds = 10
-# PathLike = Union[str, Path]
 
 
 class Tree:
@@ -867,50 +867,52 @@ class Tree:
 
         return self.write_file(file_name, fasta_text)
 
-    def tree_to_phylogenetic_distance_matrix(self, file_name: str = 'PhylogeneticDistanceMatrix.svg') -> str:
-        def gat_all_parents(cur_leaf: Node) -> Dict[str, Node]:
-            parents = dict()
+    def tree_to_phylogenetic_distance_matrix(self, file_name: str = 'PhylogeneticDistanceMatrix.svg',
+                                             taking_into_coefficient: bool = True) -> str:
+        def get_all_parents(cur_leaf: Node) -> Set[Node]:
+            parents = set()
             father = cur_leaf.father
-            while father:
-                parents.update({father.name: father})
+            while father is not None:
+                parents.add(father)
                 father = father.father
-
             return parents
 
-        def gat_common_parent(parents: Dict[str, Node], cur_leaf: Node) -> Node:
+        def get_common_parent(parents: Set[Node], cur_leaf: Node) -> Node:
             father = cur_leaf.father
-            while father:
-                cur_parent = parents.get(father.name, None)
-                if cur_parent:
-                    return cur_parent
+            while father is not None:
+                if father in parents:
+                    return father
                 father = father.father
 
         self.make_dir(file_name)
+        attr_name = 'distance_to_root_taking_into_coefficient' if taking_into_coefficient else 'distance_to_root'
+        get_dist = attrgetter(attr_name)
+
         num_leaves = len(self.leaves_objects)
         fontsize = min((12 * max((1, round(num_leaves // 10))), 14 * max((1, round(self.msa_length // 10)))))
         alignment = AlignIO.read(StringIO(self.get_fasta_text()), 'fasta')
         labels = [record.id for record in alignment]
 
-        rows = dict()
-        for row_name in labels:
-            cur_leaf_row = self.all_nodes.get(row_name)
-            all_parents = gat_all_parents(cur_leaf_row)
-            row = dict()
-            for col_name in labels:
-                if col_name != row_name:
-                    cur_leaf_col = self.all_nodes.get(col_name)
-                    common_parent = gat_common_parent(all_parents, cur_leaf_col)
-                    distance_to_root = common_parent.distance_to_root
-                    distance = cur_leaf_row.distance_to_root + cur_leaf_col.distance_to_root - 2 * distance_to_root
-                else:
-                    distance = 0.0
-                row.update({col_name: distance})
+        nodes = [self.all_nodes[label] for label in labels]
+        root_dists = [get_dist(node) for node in nodes]
 
-            rows.update({row_name: row})
+        n = len(labels)
+        dist_matrix = np.zeros((n, n), dtype=np.float64)
 
-        df = pd.DataFrame(
-            data=rows,
-        )
+        for i in range(n):
+            row_node = nodes[i]
+            row_dist = root_dists[i]
+            all_parents = get_all_parents(row_node)
+
+            for j in range(i + 1, n):
+                common_parent = get_common_parent(all_parents, nodes[j])
+                lca_dist = get_dist(common_parent)
+                distance = row_dist + root_dists[j] - 2.0 * lca_dist
+
+                dist_matrix[i, j] = distance
+                dist_matrix[j, i] = distance
+
+        df = pd.DataFrame(data=dist_matrix, index=labels, columns=labels)
 
         self._save_matrix_heatmap(df, file_name, num_leaves, fontsize, fmt='.4f',
                                   title='Phylogenetic Distance Matrix\n(Species Pairwise Evolutionary Distances)')
@@ -1671,7 +1673,8 @@ class Tree:
                                  file_name: str = 'InteractiveTree.html',
                                  template_path: Optional[Path] = None,
                                  css_paths: Optional[Sequence[Path]] = None,
-                                 js_paths: Optional[Sequence[Path]] = None) -> str:
+                                 js_paths: Optional[Sequence[Path]] = None,
+                                 taking_into_coefficient: bool = True) -> str:
         self.make_dir(file_name)
         pkg_templates = files("gloome.tree.templates")
 
@@ -1696,7 +1699,7 @@ class Tree:
 
             template = resolved_template.read_text(encoding='utf-8')
             tokens = re.split(r'(<!-- INJECT_CSS -->|<!-- INJECT_DATA -->|<!-- INJECT_JS -->)', template)
-            data_list = self.get_d3_structure()
+            data_list = self.get_d3_structure(taking_into_coefficient=taking_into_coefficient)
             out_path = Path(file_name)
 
             with out_path.open('w', encoding='utf-8') as out:
@@ -1721,7 +1724,7 @@ class Tree:
                     else:
                         out.write(token)
 
-        return str(out_path)
+        return file_name
 
     @staticmethod
     def copy_chunked(src_path: Path, dst_file, chunk_size: int = 1024 * 1024):
@@ -2839,7 +2842,7 @@ class Tree:
             result = {'List for sorting': ['Parent node', 'Child node', 'Branch length', 'Gain probability',
                                            'Loss probability']}
 
-        return json.loads(json.dumps(result, cls=NpEncoder).replace(f'\'', r'"'))
+        return result
 
     @staticmethod
     def get_random_name(lenght: int = 24) -> str:

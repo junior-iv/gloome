@@ -163,7 +163,8 @@ def main():
     if check_file_creation_time:
         taking_into_coefficient = gloome_tree.coefficient_bl != 1
         with_internal_nodes = True
-        gloome_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html')
+        gloome_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html',
+                                             taking_into_coefficient=taking_into_coefficient)
         gloome_tree.tree_to_visual_format(file_name=f'{file_path}/VisualTree.svg',
                                           with_internal_nodes=with_internal_nodes,
                                           taking_into_coefficient=taking_into_coefficient,

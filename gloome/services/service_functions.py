@@ -181,13 +181,9 @@ def execute_all_actions(newick_tree: Union[str, Tree], file_path: Union[str, Pat
                         number_datasets: int = 100
                         ) -> Union[Dict[str, str], Path]:
     result_data = {}
-    # ToDo modes[0]
-    # modes = ['draw_tree', 'compute_likelihood_of_tree', 'create_all_file_types', 'execute_all_actions']
-    # modes.pop(modes.index('draw_tree'))
-    # modes.pop(modes.index('compute_likelihood_of_tree'))
-    # modes.pop(modes.index('create_all_file_types'))
+    taking_into_coefficient = newick_tree.coefficient_bl != 1
     if actions is None or actions.get('draw_tree', False):
-        result_data.update({'draw_tree': newick_tree.get_d3_structure()})
+        result_data.update({'draw_tree': newick_tree.get_d3_structure(taking_into_coefficient=taking_into_coefficient)})
     if actions is None or actions.get('compute_likelihood_of_tree', False):
         result_data.update({'compute_likelihood_of_tree': compute_likelihood_of_tree(newick_tree)})
     if actions is None or actions.get('create_all_file_types', False):
@@ -247,7 +243,8 @@ def create_all_file_types(newick_tree: Union[str, Tree], file_path: Union[str, P
 
     if selected_files.get('file_interactive_tree_html', False):
         result.update({'Interactive tree (html)':
-                       newick_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html')})
+                       newick_tree.tree_to_interactive_html(file_name=f'{file_path}/InteractiveTree.html',
+                                                            taking_into_coefficient=taking_into_coefficient)})
     if selected_files.get('file_newick_tree_png', False):
         result.update(newick_tree.tree_to_visual_format(file_name=f'{file_path}/VisualTree.svg',
                                                         with_internal_nodes=with_internal_nodes,
@@ -302,7 +299,8 @@ def create_all_file_types(newick_tree: Union[str, Tree], file_path: Union[str, P
                                                       with_internal_nodes=True)})
     if selected_files.get('file_phylogenetic_distance_matrix_svg', False):
         result.update({'Phylogenetic distance matrix (svg)': newick_tree.tree_to_phylogenetic_distance_matrix(
-                           file_name=f'{file_path}/PhylogeneticDistanceMatrix.svg')})
+                           file_name=f'{file_path}/PhylogeneticDistanceMatrix.svg',
+                           taking_into_coefficient=taking_into_coefficient)})
         matrix_note = newick_tree.get_matrix_note()
         if matrix_note:
             notes['Phylogenetic distance matrix (svg)'] = matrix_note

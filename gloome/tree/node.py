@@ -1,5 +1,6 @@
 import numpy as np
 
+from attrs import define
 from typing import Optional, Dict, Union, List, Tuple, Any, Set
 from scipy.linalg import expm
 from scipy.special import logsumexp
@@ -13,6 +14,7 @@ eps = 5e-324
 scaling_threshold = 1e-100
 
 
+@define(init=False, eq=False, repr=False)
 class Node:
     father: Optional['Node']
     children: List['Node']
@@ -51,7 +53,7 @@ class Node:
     site_pattern_index: Optional[np.ndarray]
     up_log_scale: Optional[np.ndarray]
     down_log_scale: Optional[np.ndarray]
-    aliases = Dict[str, str]
+    aliases: Dict[str, str]
 
     def __init__(self, name: Optional[str]) -> None:
         self.father = None
