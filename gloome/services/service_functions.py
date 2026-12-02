@@ -430,7 +430,7 @@ def check_data(*args) -> List[Tuple[str, str]]:
     file_phylogenetic_distance_matrix_svg = bool(args[38])
     file_sequence_identity_matrix_svg = bool(args[39])
     file_binary_mapping_svg = bool(args[40])
-    optimization_method = str(args[41]).strip().lower() if len(args) > 41 and args[41] else 'joint'
+    optimization_method = str(args[41]).strip().lower()
 
     if not isinstance(categories_quantity, int) or not 1 <= categories_quantity <= 16:
         err_list.append((f'Number of rate categories value error [ {categories_quantity} ]',
