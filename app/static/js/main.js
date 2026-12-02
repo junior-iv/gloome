@@ -953,7 +953,7 @@ function makeTree(mode = 0) {
     const filePhylogeneticTreeNwk = document.getElementById(`filePhylogeneticTreeNwk`)
     const rootingMethod = document.getElementById(`rootingMethod`);
     const leaf = document.getElementById(`leaf`);
-    const optimizationMethod = document.getElementById(`optimizationMethod`).value.trim();
+    const optimizationMethod = document.getElementById(`optimizationMethod`);
 
     const formData = new FormData();
     formData.append(`newickText`, newickText.value.trim());
