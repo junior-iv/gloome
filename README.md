@@ -226,7 +226,8 @@ Model parameters:
         Number of discrete gamma rate categories, between 1 and 16. Default is 4.
 
     --coefficient_bl <type=float>
-        Scaling coefficient applied to all branch lengths, between 0.1 and 10. Default is 1.0.
+        Scaling coefficient applied to all branch lengths, between 0.00001 and 100000. Default is 1.0.
+        When it is optimized, its bounds follow the input tree (see "Parameter optimization" below).
 
     --branch_length_min_bound <type=float>
         Minimum branch length, between 0.0001 and 1. Default is 0.0001.
@@ -251,7 +252,29 @@ Model parameters:
         Optimize every branch length separately by maximum likelihood, instead of one coefficient (0/1).
         When set, it replaces --is_optimize_bl. Slower than the
         coefficient. Default is 0.
+
+    --optimization_method <type=str>
+        How the branch-length coefficient, π1 and α are fitted: 'joint' (all at once) or 'cyclic' (one at a time,
+        repeated until the log-likelihood stops improving). Default is 'joint'.
 ```
+
+#### Parameter optimization
+
+The branch-length coefficient, π1 and α trade off against each other (mostly the coefficient against α), so fitting
+them one at a time only once can stop well short of the maximum likelihood. Two methods reach it:
+
+* `joint` (default; web form: **optimization method**): all of them at once (L-BFGS-B; the coefficient and α on a
+  log scale), from the input values and from the values after one round of the cyclic method; the better fit is kept.
+* `cyclic`: the coefficient, π1 and α one at a time, repeated until a round gains less than 0.000001 log-likelihood
+  units. Usually slower on large data.
+
+Both use the same bounds and reach the same optimum. The coefficient's bounds are set from the input tree, so they do
+not depend on its units (substitutions per site, millions of years, ...): the scaled tree's mean root-to-tip distance
+must be between 0.001 and 20 expected changes per character. For example, a tree in millions of years that is 15.6
+deep allows coefficients of 0.000064-1.28; a tree 0.5 deep allows 0.002-40. π1 is kept between 0.001 and 0.999 and α
+between 0.1 and 20. The job log reports the fitted values, the log-likelihood before and after, and any parameter that
+ended on a bound: a coefficient on its upper bound means the characters are saturated (the scale of the tree cannot be
+estimated), on its lower bound that the data show almost no change.
 
 CoPAP parameters:
 

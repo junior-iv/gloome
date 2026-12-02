@@ -32,6 +32,14 @@ eps = 5e-324
 eps2 = 1e-10
 branch_length_starts_quantity = 5
 branch_length_max_rounds = 10
+optimization_methods = ('joint', 'cyclic')
+# The coefficient of branch lengths is bounded through the tree it produces: the scaled tree's mean root-to-tip
+# distance (expected changes per character) must lie in this range, whatever units the input tree is in.
+scaled_tree_depth_bounds = (1e-3, 20.0)
+# Used when the input tree has no usable branch lengths.
+default_coefficient_bl_bounds = (0.1, 10.0)
+alpha_bounds = (0.1, 20.0)
+pi_1_bounds = (0.001, 0.999)
 
 
 class Tree:
@@ -71,6 +79,8 @@ class Tree:
     site_patterns_source: Optional[Tuple[Tuple[str, ...], int]] = None
     branch_length_starts: Optional[List[Dict[str, Any]]] = None
     single_coefficient_fit: Optional[Dict[str, Any]] = None
+    parameter_optimization: Optional[Dict[str, Any]] = None
+    coefficient_bl_bounds: Tuple[float, float] = default_coefficient_bl_bounds
     branch_length_bounds: Tuple[Union[float, np.float64, int], ...] = (1e-4, 2.0)
     d3_structure: Optional[List[Any]] = None
 
@@ -96,11 +106,15 @@ class Tree:
             bl_starts_quantity (int, optional): `None` (default) -- starting points of the per-branch optimization;
                 `None` means `branch_length_starts_quantity`
             seed (int, optional): `None` (default)
+            optimization_method (str, optional): `None` (default) -- how the coefficient of branch lengths, pi_1 and
+                alpha are fitted: 'joint' (all at once) or 'cyclic' (one at a time, repeated until the
+                log-likelihood stops improving); `None` means 'joint'. See `optimize_parameters`.
         """
         available_parameters = {'data', 'node_name', 'msa', 'categories_quantity', 'alpha', 'beta', 'pi_0', 'pi_1',
                                 'coefficient_bl', 'branch_length_min_bound', 'branch_length_max_bound',
                                 'is_optimize_pi', 'is_optimize_pi_average', 'is_optimize_alpha', 'is_optimize_bl',
-                                'is_optimize_bl_per_branch', 'bl_starts_quantity', 'seed'}
+                                'is_optimize_bl_per_branch', 'bl_starts_quantity', 'seed',
+                                'optimization_method'}
         invalid_parameters = set(kwargs.keys()) - available_parameters
         for key in invalid_parameters:
             del kwargs[key]
@@ -132,7 +146,8 @@ class Tree:
         self.coevolution_notes = {}
         self.log_likelihood = self.likelihood = 0.0
         self.site_pattern_index = self.pattern_weights = self.leaf_pattern_vectors = self.site_patterns_source = None
-        self.branch_length_starts = self.single_coefficient_fit = None
+        self.branch_length_starts = self.single_coefficient_fit = self.parameter_optimization = None
+        self.coefficient_bl_bounds = default_coefficient_bl_bounds
 
         self.calculated_ancestor_sequence = self.calculated_tree = self.calculated_likelihood = False
 
@@ -236,7 +251,8 @@ class Tree:
                       is_optimize_bl: Optional[bool] = None,
                       is_optimize_bl_per_branch: Optional[bool] = None,
                       bl_starts_quantity: Optional[int] = None,
-                      seed: Optional[int] = None) -> None:
+                      seed: Optional[int] = None,
+                      optimization_method: Optional[str] = None) -> None:
 
         if seed is not None:
             np.random.seed(seed)
@@ -262,17 +278,15 @@ class Tree:
         branch_length_min_bound = branch_length_min_bound if branch_length_min_bound else self.branch_length_bounds[0]
         branch_length_max_bound = branch_length_max_bound if branch_length_max_bound else self.branch_length_bounds[1]
         self.branch_length_bounds = (branch_length_min_bound, branch_length_max_bound)
+        self.coefficient_bl_bounds = self.get_coefficient_bl_bounds()
 
         if is_optimize_bl_per_branch:
             self.optimize_branch_lengths_and_parameters(is_optimize_pi, is_optimize_pi_average, is_optimize_alpha,
-                                                        bl_starts_quantity, seed=seed)
+                                                        bl_starts_quantity, seed=seed,
+                                                        optimization_method=optimization_method)
         else:
-            self.optimize_coefficient_bl(is_optimize_bl)
-            self.optimize_pi(is_optimize_pi, is_optimize_pi_average)
-            self.optimize_alpha(is_optimize_alpha)
-
-            if (is_optimize_alpha or is_optimize_pi or is_optimize_pi_average) and is_optimize_bl:
-                self.optimize_coefficient_bl(is_optimize_bl)
+            self.optimize_parameters(is_optimize_bl, is_optimize_pi, is_optimize_pi_average, is_optimize_alpha,
+                                     optimization_method)
 
         self.set_all(categories_quantity=self.categories_quantity, alpha=self.alpha, pi_1=self.pi_1,
                      coefficient_bl=self.coefficient_bl)
@@ -1954,10 +1968,167 @@ class Tree:
         return -self.get_log_likelihood()
 
     def optimize_coefficient_bl(self, is_optimize_bl: Optional[bool] = None) -> None:
+        """1-D search for the coefficient on a log scale: its bounds can span several orders of magnitude."""
         if is_optimize_bl:
-            self.coefficient_bl = self.optimize(func=self.coefficient_bl_optimization, bracket=(1, ), bounds=(0.1, 10),
-                                                result_fild='x')
+            log_coefficient_bl = self.optimize(func=lambda x: self.coefficient_bl_optimization(np.exp(x)),
+                                               bracket=(0.0, ), bounds=tuple(np.log(self.coefficient_bl_bounds)),
+                                               result_fild='x')
+            self.coefficient_bl = float(np.exp(log_coefficient_bl))
             self.set_vars()
+
+    def get_coefficient_bl_bounds(self) -> Tuple[float, float]:
+        """
+        Bounds of the coefficient of branch lengths, set by the tree it produces: the scaled tree's mean root-to-tip
+        distance, in expected changes per character, must lie within `scaled_tree_depth_bounds`. This makes the
+        bounds independent of the input tree's units (substitutions per site, millions of years, ...): e.g. a tree in
+        millions of years, 15.6 deep, allows coefficients 0.000064-1.28; a tree 0.5 deep allows 0.002-40.
+        Falls back to `default_coefficient_bl_bounds` when the tree has no positive branch lengths.
+        """
+        leaves = self.leaves_objects or self.get_leaves()
+        depth = float(np.mean([leaf.distance_to_root for leaf in leaves])) if leaves else 0.0
+        if not np.isfinite(depth) or depth <= 0.0:
+            return default_coefficient_bl_bounds
+
+        return scaled_tree_depth_bounds[0] / depth, scaled_tree_depth_bounds[1] / depth
+
+    @staticmethod
+    def check_optimization_method(optimization_method: Optional[str] = None) -> str:
+        optimization_method = optimization_methods[0] if not optimization_method else (
+            str(optimization_method).strip().lower())
+        if optimization_method not in optimization_methods:
+            raise ValueError(f'Unknown optimization method "{optimization_method}": use one of '
+                             f'{", ".join(optimization_methods)}.')
+
+        return optimization_method
+
+    def get_parameter_bounds(self) -> Dict[str, Tuple[float, float]]:
+        return {'coefficient_bl': tuple(self.coefficient_bl_bounds), 'pi_1': pi_1_bounds, 'alpha': alpha_bounds}
+
+    def get_model_parameters(self) -> Dict[str, float]:
+        return {'coefficient_bl': float(self.coefficient_bl), 'pi_1': float(self.pi_1), 'alpha': float(self.alpha)}
+
+    def set_model_parameters(self, parameters: Dict[str, Union[float, np.float64]]) -> None:
+        """Set any of coefficient_bl / pi_1 / alpha and rebuild the P-matrices."""
+        self.clean_all()
+        if 'coefficient_bl' in parameters:
+            self.set_coefficient_bl(float(parameters['coefficient_bl']))
+        if 'pi_1' in parameters:
+            self.set_pi(pi_1=float(parameters['pi_1']))
+        if 'alpha' in parameters:
+            self.set_gamma_distribution_categories_vector(float(parameters['alpha']))
+        self.set_vars()
+
+    def optimize_parameters(self, is_optimize_bl: Optional[bool] = None, is_optimize_pi: Optional[bool] = None,
+                            is_optimize_pi_average: Optional[bool] = None, is_optimize_alpha: Optional[bool] = None,
+                            optimization_method: Optional[str] = None, tolerance: float = 1e-6,
+                            max_rounds: int = 1000) -> Dict[str, Any]:
+        """
+        Maximum-likelihood coefficient of branch lengths, pi_1 and alpha (each only when asked for).
+        `is_optimize_pi_average` sets pi_1 from the data (share of 1s among known characters); it is not fitted.
+
+        optimization_method:
+            'joint' (default): every free parameter at once, with L-BFGS-B (the coefficient and alpha on a log
+                scale), from two starts -- the current values, and the values after one cyclic round -- keeping the
+                better fit.
+            'cyclic': one parameter at a time (coefficient, pi_1, alpha; 1-D bounded searches), repeated until a round
+                gains less than `tolerance` log-likelihood units, for at most `max_rounds` rounds. The parameters
+                trade off against each other (mostly the coefficient against alpha), so this can take many rounds.
+
+        Both methods use the same bounds (`get_parameter_bounds`) and reach the same optimum when it is inside them.
+        A parameter that ends on a bound is listed in 'at bounds': for the coefficient, the lower bound means the
+        data show almost no change on this tree and the upper one that the characters are saturated; for alpha, that
+        the data cannot estimate the rate variation.
+
+        Returns (and stores as `parameter_optimization`): the method, the fitted values, the start and final
+        log-likelihood, the iterations (joint) or rounds (cyclic), whether it converged, and the parameters on a bound.
+        """
+        optimization_method = self.check_optimization_method(optimization_method)
+        if is_optimize_pi_average and not is_optimize_pi:
+            self.optimize_pi(False, True)
+
+        names = [name for name, is_free in (('coefficient_bl', is_optimize_bl), ('pi_1', is_optimize_pi),
+                                            ('alpha', is_optimize_alpha)) if is_free]
+        bounds = self.get_parameter_bounds()
+        # Start inside the bounds (e.g. the default coefficient 1 is outside them for a tree in millions of years).
+        self.set_model_parameters({name: float(np.clip(self.get_model_parameters()[name], *bounds[name]))
+                                   for name in names})
+        start_log_likelihood = float(self.get_log_likelihood())
+        if not names:
+            iterations, converged = 0, True
+        elif optimization_method == 'cyclic':
+            iterations, converged = self.optimize_parameters_cyclically(names, tolerance, max_rounds)
+        else:
+            iterations, converged = self.optimize_parameters_jointly(names, tolerance)
+
+        parameters = self.get_model_parameters()
+        at_bounds = [name for name in names if any(np.isclose(parameters[name], bound, rtol=1e-3, atol=0.0)
+                                                   for bound in bounds[name])]
+        self.parameter_optimization = {'method': optimization_method,
+                                       'fitted parameters': names,
+                                       **{name: parameters[name] for name in names},
+                                       **{f'{name} bounds': bounds[name] for name in names},
+                                       'start log-likelihood': start_log_likelihood,
+                                       'log-likelihood': float(self.get_log_likelihood()),
+                                       'iterations' if optimization_method == 'joint' else 'rounds': iterations,
+                                       'converged': converged,
+                                       'at bounds': at_bounds}
+
+        return self.parameter_optimization
+
+    def optimize_parameters_cyclically(self, names: Sequence[str], tolerance: float = 1e-6,
+                                       max_rounds: int = 1000) -> Tuple[int, bool]:
+        """Coefficient, pi_1, alpha one at a time, repeated until a round gains less than `tolerance`."""
+        previous_log_likelihood = float(self.get_log_likelihood())
+        rounds, converged = 0, False
+        for rounds in range(1, max_rounds + 1):
+            self.optimize_coefficient_bl('coefficient_bl' in names)
+            self.optimize_pi('pi_1' in names)
+            self.optimize_alpha('alpha' in names)
+            current_log_likelihood = float(self.get_log_likelihood())
+            if len(names) == 1 or current_log_likelihood - previous_log_likelihood < tolerance:
+                converged = True
+                break
+            previous_log_likelihood = current_log_likelihood
+
+        return rounds, converged
+
+    def optimize_parameters_jointly(self, names: Sequence[str], tolerance: float = 1e-6) -> Tuple[int, bool]:
+        """Every free parameter at once with L-BFGS-B; see `optimize_parameters`."""
+        bounds = self.get_parameter_bounds()
+        on_log_scale = np.asarray([name != 'pi_1' for name in names])
+        lower = np.asarray([bounds[name][0] for name in names], dtype=np.float64)
+        upper = np.asarray([bounds[name][1] for name in names], dtype=np.float64)
+        x_bounds = list(zip(np.where(on_log_scale, np.log(lower), lower), np.where(on_log_scale, np.log(upper), upper)))
+
+        def to_x(parameters: Dict[str, float]) -> np.ndarray:
+            values = np.clip([parameters[name] for name in names], lower, upper)
+            return np.where(on_log_scale, np.log(values), values)
+
+        def from_x(x: np.ndarray) -> Dict[str, float]:
+            values = np.clip(np.where(on_log_scale, np.exp(x), x), lower, upper)
+            return dict(zip(names, values))
+
+        def negative_log_likelihood(x: np.ndarray) -> float:
+            self.set_model_parameters(from_x(x))
+            return -float(self.get_log_likelihood())
+
+        # Start 1: the current values. Start 2: one cyclic round, so the joint fit is never worse than that.
+        starts = [self.get_model_parameters()]
+        self.optimize_parameters_cyclically(names, max_rounds=1)
+        starts.append(self.get_model_parameters())
+
+        best = None
+        for start in starts:
+            x0 = to_x(start)
+            scale = max(abs(negative_log_likelihood(x0)), 1.0)
+            result = minimize(negative_log_likelihood, x0, method='L-BFGS-B', bounds=x_bounds,
+                              options={'ftol': tolerance / scale, 'gtol': 1e-6, 'maxiter': 1000, 'eps': 1e-7})
+            if best is None or result.fun < best.fun:
+                best = result
+
+        self.set_model_parameters(from_x(best.x))
+
+        return int(best.nit), bool(best.success)
 
     def get_branch_log_likelihood_gradient(self) -> np.ndarray:
         """
@@ -2071,7 +2242,8 @@ class Tree:
                                                is_optimize_alpha: Optional[bool] = None,
                                                starts_quantity: Optional[int] = None,
                                                max_rounds: int = branch_length_max_rounds, tolerance: float = 1e-2,
-                                               seed: Optional[int] = None) -> None:
+                                               seed: Optional[int] = None,
+                                               optimization_method: Optional[str] = None) -> None:
         """
         Per-branch lengths with pi_1 / alpha, from several starting points; the best fit is kept. The likelihood
         over branch lengths has several local optima, so the starts are: the input lengths; the single-coefficient
@@ -2080,7 +2252,8 @@ class Tree:
 
         From each start, branch lengths and pi_1 / alpha are optimized in turn until a round gains less than
         `tolerance` log-likelihood units, for at most `max_rounds` rounds. (Optimizing pi_1 and alpha inside the
-        same L-BFGS-B run converged worse: they trade off strongly against the branch lengths.)
+        same L-BFGS-B run converged worse: they trade off strongly against the branch lengths.) pi_1 / alpha, and the
+        single-coefficient fit, use `optimization_method` (see `optimize_parameters`).
 
         `branch_length_starts` records every start: its log-likelihood, rounds, and whether it converged (the gain
         fell below `tolerance`, or -- without pi_1 / alpha -- L-BFGS-B converged) rather than hitting a cap.
@@ -2094,11 +2267,7 @@ class Tree:
         input_state = (self.get_branch_lengths(), self.pi_1, self.alpha)
         starts = [('input lengths', input_state)]
 
-        self.optimize_coefficient_bl(True)
-        self.optimize_pi(is_optimize_pi, is_optimize_pi_average)
-        self.optimize_alpha(is_optimize_alpha)
-        if optimizes_parameters:
-            self.optimize_coefficient_bl(True)
+        self.optimize_parameters(True, is_optimize_pi, is_optimize_pi_average, is_optimize_alpha, optimization_method)
         coefficient_bl = self.coefficient_bl
         single_state = (input_state[0] * coefficient_bl, self.pi_1, self.alpha)
         self.set_parameters_state(*single_state)
@@ -2106,7 +2275,8 @@ class Tree:
                                        'alpha': self.alpha, 'coefficient_bl': coefficient_bl,
                                        'branch_lengths': single_state[0],
                                        'is_optimize_pi': bool(is_optimize_pi or is_optimize_pi_average),
-                                       'is_optimize_alpha': bool(is_optimize_alpha)}
+                                       'is_optimize_alpha': bool(is_optimize_alpha),
+                                       'parameter optimization': self.parameter_optimization}
 
         if starts_quantity > 1:
             starts.append(('single coefficient', single_state))
@@ -2124,8 +2294,8 @@ class Tree:
                 if not optimizes_parameters:
                     break
 
-                self.optimize_pi(is_optimize_pi, is_optimize_pi_average)
-                self.optimize_alpha(is_optimize_alpha)
+                self.optimize_parameters(False, is_optimize_pi, is_optimize_pi_average, is_optimize_alpha,
+                                         optimization_method)
                 self.set_all(categories_quantity=self.categories_quantity, alpha=self.alpha, pi_1=self.pi_1,
                              coefficient_bl=self.coefficient_bl)
                 current_log_likelihood = self.get_log_likelihood()
@@ -2143,6 +2313,8 @@ class Tree:
 
         self.set_parameters_state(*best_state[1])
         self.get_log_likelihood()
+        # In per-branch mode `parameter_optimization` describes the single-coefficient fit, the nested model.
+        self.parameter_optimization = self.single_coefficient_fit['parameter optimization']
 
     def get_free_parameters_count(self, per_branch: bool, is_optimize_pi: Optional[bool] = None,
                                   is_optimize_alpha: Optional[bool] = None) -> int:
@@ -2240,14 +2412,15 @@ class Tree:
 
     def optimize_alpha(self, is_optimize_alpha: Optional[bool] = None) -> None:
         if is_optimize_alpha:
-            self.alpha = self.optimize(func=self.alpha_optimization, bracket=(0.5, ), bounds=(0.1, 20), result_fild='x')
+            self.alpha = self.optimize(func=self.alpha_optimization, bracket=(0.5, ), bounds=alpha_bounds,
+                                       result_fild='x')
             self.set_gamma_distribution_categories_vector(self.alpha)
             self.set_vars()
 
     def optimize_pi(self, is_optimize_pi: Optional[bool] = None, is_optimize_pi_average: Optional[bool] = None,
                     mode: int = 1) -> None:
         if is_optimize_pi:
-            self.pi_1 = self.optimize(func=self.pi_optimization, bracket=(0.5, ), bounds=(0.001, 0.999), args=(mode, ),
+            self.pi_1 = self.optimize(func=self.pi_optimization, bracket=(0.5, ), bounds=pi_1_bounds, args=(mode, ),
                                       result_fild='x')
             self.set_vars()
 

@@ -46,7 +46,9 @@ def testing():
 def get_results(process_id):
     return render_template('index.html', menu=MENU, title=(':', ), data=get_response(process_id=process_id),
                            rooting_methods=DEFAULT_FORM_ARGUMENTS['rooting_methods'],
-                           rooting_method=DEFAULT_FORM_ARGUMENTS['rooting_method'])
+                           rooting_method=DEFAULT_FORM_ARGUMENTS['rooting_method'],
+                           optimization_methods=DEFAULT_FORM_ARGUMENTS['optimization_methods'],
+                           optimization_method=DEFAULT_FORM_ARGUMENTS['optimization_method'])
 
 
 @app.route('/logs/<process_id>', methods=['GET'])

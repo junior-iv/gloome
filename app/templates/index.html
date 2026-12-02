@@ -129,7 +129,8 @@
                                                                 'pi1': {{pi_1}},
                                                                 'alpha': {{alpha}},
                                                                 'categoriesQuantity': {{categories_quantity}},
-                                                                'coefficientBL': {{coefficient_bl}}})"/>
+                                                                'coefficientBL': {{coefficient_bl}},
+                                                                'optimizationMethod': '{{optimization_method}}'})"/>
                 </div>
             </div>
             <div class="box flex-row h-auto w-100 m-2 mb-3">
@@ -151,6 +152,28 @@
                     Advanced Options
                     </summary>
                     <div class="box w-100 flex-column">
+                        <div class="box flex-column h-auto w-100 p-2">
+                            <details class="subdetails">
+                                <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">
+                                <span class="subarrow">▽</span>
+                                Optimization method
+                                </summary>
+                                <div class="box flex-row h-auto w-100 m-2">
+                                    <div class="w-48 text-start">
+                                        <label for="optimizationMethod" class="h6 text-start text-success-emphasis ms-3"
+                                               title="How the BL coefficient, π1 and α are fitted. Joint: all at once (default). Cyclic: one at a time, repeated until the log-likelihood stops improving. Both reach the same optimum; joint is usually faster.">optimization method</label>
+                                    </div>
+                                    <div class="w-48 text-start">
+                                        <select id="optimizationMethod" name="optimizationMethod" autocomplete="off" class="form-select rounded-pill"
+                                                title="How the BL coefficient, π1 and α are fitted">
+                                            {%- for method in optimization_methods -%}
+                                              <option value="{{method[0]}}" {% if method[0] == optimization_method %}selected{% endif %}>{{method[0]}} ({{method[1]}})</option>
+                                            {% endfor -%}
+                                        </select>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
                         <div class="box flex-column h-auto w-100 p-2">
                             <details class="subdetails">
                                 <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">
@@ -250,7 +273,7 @@
                             <details class="subdetails">
                                 <summary class="text-start w-100 form-control btn btn-outline-secondary bg-secondary-subtle border-1 rounded-5">
                                 <span class="subarrow">▽</span>
-                                    BL (branch lengths) optimization
+                                    BL (branch lengths) settings
                                 </summary>
                                 <div class="box flex-row h-auto w-100 m-2">
                                     <div class="w-48 text-start">
@@ -271,7 +294,7 @@
                                     </div>
                                     <div class="w-48 text-start">
                                         <input value="{{coefficient_bl}}" id="coefficientBL" name="coefficientBL"
-                                               title="The value must be between 0.1 and 10" type="number" min="0.1" max="10" step="0.1"
+                                               title="The value must be between 0.00001 and 100000. When optimized, the bounds follow the input tree's scale" type="number" min="0.00001" max="100000" step="any"
                                                onchange="validateInput(this.id, {{coefficient_bl}})"
                                                class="form-control rounded-pill"
                                             {%- if is_optimize_bl or is_optimize_bl_per_branch -%}

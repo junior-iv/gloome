@@ -102,7 +102,8 @@ let objectsDependence = {
     'fileTableOfParsimonyAndHomoplasyScores': {'dependence': '', 'value': ''},
     'filePhylogeneticTreeNwk': {'dependence': '', 'value': ''},
     'rootingMethod': {'dependence': '', 'value': ''},
-    'leaf': {'dependence': '', 'value': ''}
+    'leaf': {'dependence': '', 'value': ''},
+    'optimizationMethod': {'dependence': '', 'value': ''}
 };
 
 function validateInputEMail(id) {
@@ -280,6 +281,10 @@ const POSITION_EVENT_COLORS = {'G': `forestgreen`, 'L': `crimson`, 'P': `lightsa
 const POSITION_EVENT_NAMES = {'G': `gain`, 'L': `loss`, 'P': `presence kept`, 'A': `absence kept`};
 // Branch labels give the gain / loss probability from this value on (the cut-off of BranchPositionProbabilities.tsv).
 const POSITION_PROBABILITY_LABEL_MIN = 0.05;
+// With one position shown, the rectangular tree starts this far right, so the legend does not cover it.
+const POSITION_LEGEND_SPACE = 70;
+// Hovering shows at most this many positions; longer tables make the browser stall. Clicking shows all of them.
+const TOOLTIP_MAX_POSITIONS = 300;
 
 function valueAtPosition(value, position) {
     return Array.isArray(value) ? value[position] : value;
@@ -479,11 +484,14 @@ function drawPhylogeneticTree(jsonData) {
         tree.size([2 * Math.PI, radius])
             .separation((a, b) => (a.parent === b.parent ? 1 : 2) / a.depth);
     } else {
-        tree.size([height, width]);
+        tree.size([height, width - (byPosition ? POSITION_LEGEND_SPACE : 0)]);
     }
 
     const root = tree(d3.hierarchy(jsonData[0])
         .sort((a, b) => d3.ascending(a.data.name, b.data.name)));
+    if (byPosition && !isRadialTree) {
+        root.each(d => { d.y += POSITION_LEGEND_SPACE; });
+    }
 
     const svgRoot = d3.select(`#tree`)
         .append(`svg`)
@@ -517,7 +525,7 @@ function drawPhylogeneticTree(jsonData) {
                 .style(`top`, `${event.pageY - 20}px`)
                 .style(`opacity`, .9)
                 .style(`visibility`,  `visible`)
-                .html(drawInformation(branchRecord(d.target.data.name), jsonData[5][`List for sorting`], false, 1, ...informationArguments));
+                .html(drawInformation(branchRecord(d.target.data.name), jsonData[5][`List for sorting`], false, 1, ...informationArguments, TOOLTIP_MAX_POSITIONS));
         })
         .on(`mouseout`, function(event, d) {
             d3.select(this)
@@ -532,7 +540,10 @@ function drawPhylogeneticTree(jsonData) {
         });
 
     if (byPosition) {
-        // Gain / loss probability of the position on each branch, at the middle of the branch.
+        // Gain / loss probability of the position on each branch, just before the child node, where the branch is
+        // straight. Rectangular tree: on the side away from the incoming curve (so sister branches' labels point
+        // away from each other). Radial tree: running toward the centre, on the child's side of the circle. A white
+        // outline keeps the numbers readable where a branch passes behind them.
         const branchProbabilities = d => {
             const branch = jsonData[4][d.target.data.name] ?? {};
             return [Number(valueAtPosition(branch[`Gain probability`], position)),
@@ -545,20 +556,31 @@ function drawPhylogeneticTree(jsonData) {
             if (loss >= POSITION_PROBABILITY_LABEL_MIN) parts.push(`L ${loss.toFixed(2)}`);
             return parts.join(` `);
         };
-        const branchMiddle = d => isRadialTree
-            ? d3.pointRadial((d.source.x + d.target.x) / 2, (d.source.y + d.target.y) / 2)
-            : [(d.source.y + d.target.y) / 2, (d.source.x + d.target.x) / 2];
+        const labelSize = Math.max(3, Math.trunc(10 / sizeFactor));
+        // The distance to parent, when shown, sits just left of the node: keep the label one step further away.
+        const labelShift = showDistanceToParent && !isRadialTree ? Math.trunc(5 / sizeFactor) : 0;
+        const labelAbove = -Math.max(2, Math.trunc(3 / sizeFactor)) - labelShift;
+        const childRadius = d => getNodeStyle(d.target, jsonData[1][d.target.data.name][`Node type`], 2, sizeFactor);
+        const comesFromAbove = d => d.source.x < d.target.x;
+        const onRightHalf = d => Math.sin(d.target.x) >= 0;
+        const branchAnchor = d => isRadialTree
+            ? d3.pointRadial(d.target.x, Math.max(d.target.y - childRadius(d) - 3, d.source.y))
+            : [d.target.y - childRadius(d) - 3, d.target.x];
         svg.selectAll(`.branch-label`)
             .data(root.links().filter(d => branchLabel(d) !== ``))
             .enter().append(`text`)
             .attr(`class`, `branch-label`)
-            .attr(`x`, d => branchMiddle(d)[0])
-            .attr(`y`, d => branchMiddle(d)[1])
-            .attr(`dy`, -Math.max(2, Math.trunc(3 / sizeFactor)))
-            .style(`font-size`, Math.max(3, Math.trunc(10 / sizeFactor)))
+            .attr(`x`, d => branchAnchor(d)[0])
+            .attr(`y`, d => branchAnchor(d)[1])
+            .attr(`dy`, d => isRadialTree ? `.35em` : comesFromAbove(d) ? labelSize + labelShift : labelAbove)
+            .style(`font-size`, labelSize)
             .style(`font-family`, `sans-serif`)
             .style(`font-weight`, `bold`)
-            .style(`text-anchor`, `middle`)
+            .style(`text-anchor`, d => !isRadialTree || onRightHalf(d) ? `end` : `start`)
+            .style(`paint-order`, `stroke`)
+            .style(`stroke`, `white`)
+            .style(`stroke-width`, Math.max(1, labelSize / 3))
+            .style(`stroke-linejoin`, `round`)
             .style(`pointer-events`, `none`)
             .style(`fill`, d => branchProbabilities(d)[0] >= branchProbabilities(d)[1]
                 ? POSITION_EVENT_COLORS[`G`] : POSITION_EVENT_COLORS[`L`])
@@ -586,7 +608,7 @@ function drawPhylogeneticTree(jsonData) {
                 .style(`top`, `${event.pageY - 20}px`)
                 .style(`opacity`, .9)
                 .style(`visibility`,  `visible`)
-                .html(drawInformation(nodeRecord(d.data.name), jsonData[2][`List for sorting`], false, 0, ...informationArguments));
+                .html(drawInformation(nodeRecord(d.data.name), jsonData[2][`List for sorting`], false, 0, ...informationArguments, TOOLTIP_MAX_POSITIONS));
         })
         .on(`mouseout`, function(event, d) {
             d3.select(this)
@@ -649,6 +671,8 @@ function drawPhylogeneticTree(jsonData) {
             .attr(`dx`, d => !d.children ? -Math.trunc(18 / sizeFactor) : -Math.trunc(24 / sizeFactor))
             .text(d => jsonData[1][d.data.name][`Node type`] !== `root` ? `[${parseFloat(d.data.distance)}]` : ``);
     }
+    // Branch labels on top of the nodes (in the radial tree the middle of a short branch can be under a node).
+    svg.selectAll(`.branch-label`).raise();
 }
 
 function processError(error) {
@@ -661,7 +685,8 @@ function processError(error) {
 }
 
 // sequenceLength columns are shown, numbered from firstIndex (a single position: sequenceLength 1, firstIndex POS).
-function drawInformation(jsonData, sortingList, summary = true, mode = 0, sequenceLength = 0, firstIndex = 0) {
+function drawInformation(jsonData, sortingList, summary = true, mode = 0, sequenceLength = 0, firstIndex = 0,
+                         maxPositions = Infinity) {
     const fullColorList = ['crimson', 'orangered', 'darkorange', 'gold', 'yellowgreen', 'forestgreen', 'mediumturquoise',
         'dodgerblue', 'slateblue', 'darkviolet'];
     const shortColorList = {'A': 'crimson', 'L': 'darkorange', 'G': 'forestgreen', 'P': 'slateblue'}
@@ -675,12 +700,12 @@ function drawInformation(jsonData, sortingList, summary = true, mode = 0, sequen
         let jsonValue = jsonData[header];
         result += `<tr><th class="p-2 w-auto tborder-2">${header}</th>`;
         if (typeof jsonValue === 'object' && !headersForShortColorList.includes(header))
-            {Object.values(jsonValue).forEach(i => {
+            {Object.values(jsonValue).slice(0, maxPositions).forEach(i => {
                 value += `<td style="color: ${fullColorList[getInteger(getShownCharacter(i))]}" class="w-auto text-center">${i}</td>`;
                 })
             }
         else if (typeof jsonValue === 'object' && headersForShortColorList.includes(header))
-            {Object.values(jsonValue).forEach(i => {
+            {Object.values(jsonValue).slice(0, maxPositions).forEach(i => {
                 value += `<td style="color: ${shortColorList[getShownCharacter(i)]}" class="w-auto text-center">${i}</td>`;
         }
             )}
@@ -692,11 +717,14 @@ function drawInformation(jsonData, sortingList, summary = true, mode = 0, sequen
     if (sequenceLength > 0) {
         result += `<th class="p-2 w-auto tborder-2">Index</th>`;
         result += `<th class="p-2 w-auto"></th>`;
-        for (let i = 0; i < sequenceLength; i++) {
+        for (let i = 0; i < Math.min(sequenceLength, maxPositions); i++) {
             result += `<td style="color: darkcyan"  class="w-auto text-center">${firstIndex + i}</td>`;
         }
     }
     result += `</tr>`;
+    if (sequenceLength > maxPositions) {
+        result += `<tr><td colspan="2" class="p-2 w-auto text-secondary">Positions 0-${maxPositions - 1} of ${sequenceLength}; click for all of them.</td></tr>`;
+    }
 
     if (summary) {
         table = `<details open>
@@ -960,6 +988,7 @@ function makeTree(mode = 0) {
     formData.append(`rootingMethod`, rootingMethod.value.trim());
     formData.append(`leaf`, leaf.value.trim());
     formData.append(`isOptimizeBLPerBranch`, `${+isOptimizeBLPerBranch.checked}`);
+    formData.append(`optimizationMethod`, document.getElementById(`optimizationMethod`).value.trim());
     formData.append(`fileBranchLengthModelsTsv`, `${+fileBranchLengthModelsTsv.checked}`);
     formData.append(`branchLengthMinBound`, branchLengthMinBound.value.trim());
     formData.append(`branchLengthMaxBound`, branchLengthMaxBound.value.trim());
@@ -1070,7 +1099,7 @@ function gedIdentifiers(id = ``) {
             `fileTableOfPearsonCorrelationTsv`, `fileTableOfNodesTsv`, `fileBranchPositionProbabilitiesTsv`,
             `fileTableOfBranchesTsv`, `fileLogLikelihoodTsv`, `fileTableOfAttributesTsv`,
             `fileTableOfParsimonyAndHomoplasyScores`, `filePhylogeneticTreeNwk`, `fileAllNodesFasta`, 'rootingMethod',
-            'leaf'];
+            'leaf', 'optimizationMethod'];
     }
 }
 

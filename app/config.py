@@ -120,7 +120,7 @@ class WebConfig:
                    'fileTableOfParsimonyAndHomoplasyScores', 'filePhylogeneticTreeNwk', 'rootingMethod', 'leaf',
                    'isOptimizeBLPerBranch', 'fileBranchLengthModelsTsv', 'branchLengthMinBound', 'branchLengthMaxBound',
                    'fileAllNodesFasta', 'filePhylogeneticDistanceMatrixSvg', 'fileSequenceIdentityMatrixSvg',
-                   'fileBinaryMappingSvg'),
+                   'fileBinaryMappingSvg', 'optimizationMethod'),
                   ('categories_quantity', 'alpha', 'pi_1', 'coefficient_bl', 'probability_lg', 'number_lg',
                    'number_datasets', 'e_mail', 'is_optimize_pi', 'is_optimize_pi_average', 'is_optimize_bl',
                    'is_optimize_alpha', 'is_do_not_use_copap', 'file_interactive_tree_html',
@@ -133,13 +133,13 @@ class WebConfig:
                    'file_phylogenetic_tree_nwk', 'rooting_method', 'leaf', 'is_optimize_bl_per_branch',
                    'file_branch_length_models_tsv', 'branch_length_min_bound', 'branch_length_max_bound',
                    'file_all_nodes_fasta', 'file_phylogenetic_distance_matrix_svg', 'file_sequence_identity_matrix_svg',
-                   'file_binary_mapping_svg'),
+                   'file_binary_mapping_svg', 'optimization_method'),
                   ((int, ), (float, ), (float, ), (float, ), (float, ), (int, ), (int, ), (str, ), (int, bool),
                    (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (int, bool),
                    (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (int, bool),
                    (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (int, bool), (str, ),
                    (str, ), (int, bool), (int, bool), (float, ), (float, ), (int, bool), (int, bool), (int, bool),
-                   (int, bool)))
+                   (int, bool), (str, )))
         for in_key, out_key, current_types in dct:
             current_value = arguments.get(in_key)
             if current_value is not None:
@@ -156,6 +156,7 @@ class WebConfig:
                              f'\n\tcategories_quantity: {self.CURRENT_ARGS.categories_quantity}'
                              f'\n\talpha: {self.CURRENT_ARGS.alpha}'
                              f'\n\tpi_1: {self.CURRENT_ARGS.pi_1}'
+                             f'\n\toptimization_method: {self.CURRENT_ARGS.optimization_method}'
                              f'\n\tcoefficient_bl: {self.CURRENT_ARGS.coefficient_bl}'
                              f'\n\tbranch_length_min_bound: {self.CURRENT_ARGS.branch_length_min_bound}'
                              f'\n\tbranch_length_max_bound: {self.CURRENT_ARGS.branch_length_max_bound}'
@@ -248,6 +249,7 @@ class WebConfig:
             f'--is_optimize_alpha {int(self.CURRENT_ARGS.is_optimize_alpha)} '
             f'--is_optimize_bl {int(self.CURRENT_ARGS.is_optimize_bl)} '
             f'--is_optimize_bl_per_branch {int(self.CURRENT_ARGS.is_optimize_bl_per_branch)} '
+            f'--optimization_method {self.CURRENT_ARGS.optimization_method} '
             f'--file_interactive_tree_html {int(self.CURRENT_ARGS.file_interactive_tree_html)} '
             f'--file_newick_tree_png {int(self.CURRENT_ARGS.file_newick_tree_png)} '
             f'--file_phylogenetic_distance_matrix_svg {int(self.CURRENT_ARGS.file_phylogenetic_distance_matrix_svg)} '

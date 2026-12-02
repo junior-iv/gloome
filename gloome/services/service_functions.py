@@ -11,6 +11,7 @@ from numpy import ndarray
 from gloome.tree.tree import Tree
 from gloome.services.design_functions import *
 
+OPTIMIZATION_METHODS = ('joint', 'cyclic')
 FILE_NOTES_KEY = 'File notes'
 FILE_LIST = [
     'Log-likelihood (tsv)',
@@ -429,6 +430,7 @@ def check_data(*args) -> List[Tuple[str, str]]:
     file_phylogenetic_distance_matrix_svg = bool(args[38])
     file_sequence_identity_matrix_svg = bool(args[39])
     file_binary_mapping_svg = bool(args[40])
+    optimization_method = str(args[41]).strip().lower() if len(args) > 41 and args[41] else 'joint'
 
     if not isinstance(categories_quantity, int) or not 1 <= categories_quantity <= 16:
         err_list.append((f'Number of rate categories value error [ {categories_quantity} ]',
@@ -440,9 +442,15 @@ def check_data(*args) -> List[Tuple[str, str]]:
     if not isinstance(pi_1, float) or not 0.001 <= pi_1 <= 0.999:
         err_list.append((f'π1 value error [ {pi_1} ]', f'The value must be between 0.001 and 0.999.'))
 
-    if not isinstance(coefficient_bl, float) or not 0.1 <= coefficient_bl <= 10:
+    # A fixed coefficient may be far from 1 when the tree is not in expected changes per character (e.g. millions of
+    # years); when it is optimized, its bounds follow the input tree (Tree.get_coefficient_bl_bounds).
+    if not isinstance(coefficient_bl, float) or not 1e-5 <= coefficient_bl <= 1e5:
         err_list.append((f'Branch lengths (BL) coefficient value error [ {coefficient_bl} ]',
-                         f'The value must be between 0.1 and 10.'))
+                         f'The value must be between 0.00001 and 100000.'))
+
+    if optimization_method not in OPTIMIZATION_METHODS:
+        err_list.append((f'Optimization method value error [ {optimization_method} ]',
+                         f'The value must be one of: {", ".join(OPTIMIZATION_METHODS)}.'))
 
     if not isinstance(branch_length_min_bound, float) or not 0.0001 <= branch_length_min_bound <= 1.0:
         err_list.append((f'Minimum branch length value error [ {branch_length_min_bound} ]',

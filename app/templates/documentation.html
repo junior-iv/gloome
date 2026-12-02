@@ -417,7 +417,9 @@ or more children at the root) is rooted with the selected <code>--rooting_method
         Number of discrete gamma rate categories, between 1 and 16. Default is 4.
 
     --coefficient_bl &lt;type=float&gt;
-        Scaling coefficient applied to all branch lengths, between 0.1 and 10. Default is 1.0.
+        Scaling coefficient applied to all branch lengths, between 0.00001 and 100000. Default is 1.0.
+        When it is optimized, its bounds follow the input tree: the scaled tree's mean root-to-tip
+        distance is kept between 0.001 and 20 expected changes per character.
 
     --branch_length_min_bound &lt;type=float&gt;
         Minimum branch length, between 0.0001 and 1. Default is 0.0001.
@@ -442,6 +444,10 @@ or more children at the root) is rooted with the selected <code>--rooting_method
         Optimize every branch length separately by maximum likelihood, instead of one coefficient (0/1).
         When set, it replaces --is_optimize_bl. Slower than the
         coefficient. Default is 0.
+
+    --optimization_method &lt;type=str&gt;
+        How the branch-length coefficient, π1 and α are fitted: 'joint' (all at once) or 'cyclic' (one at a time,
+        repeated until the log-likelihood stops improving). Both reach the same optimum. Default is 'joint'.
 </code></pre><div class="zeroclipboard-container">
     <button class="copy-button" data-text-to-copy="    --pi_1 &lt;type=float&gt;
         π1, the stationary frequency of presence (state '1'), between 0.001 and 0.999. Default is 0.5.
@@ -453,7 +459,9 @@ or more children at the root) is rooted with the selected <code>--rooting_method
         Number of discrete gamma rate categories, between 1 and 16. Default is 4.
 
     --coefficient_bl &lt;type=float&gt;
-        Scaling coefficient applied to all branch lengths, between 0.1 and 10. Default is 1.0.
+        Scaling coefficient applied to all branch lengths, between 0.00001 and 100000. Default is 1.0.
+        When it is optimized, its bounds follow the input tree: the scaled tree's mean root-to-tip
+        distance is kept between 0.001 and 20 expected changes per character.
 
     --branch_length_min_bound &lt;type=float&gt;
         Minimum branch length, between 0.0001 and 1. Default is 0.0001.
@@ -478,6 +486,10 @@ or more children at the root) is rooted with the selected <code>--rooting_method
         Optimize every branch length separately by maximum likelihood, instead of one coefficient (0/1).
         When set, it replaces --is_optimize_bl. Slower than the
         coefficient. Default is 0.
+
+    --optimization_method &lt;type=str&gt;
+        How the branch-length coefficient, π1 and α are fitted: 'joint' (all at once) or 'cyclic' (one at a time,
+        repeated until the log-likelihood stops improving). Both reach the same optimum. Default is 'joint'.
 ">
         <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" width="16" data-view-component="true" class="octicon octicon-copy js-clipboard-copy-icon color-fg-success">
             <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path>

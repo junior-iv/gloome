@@ -4,7 +4,7 @@ import json
 import traceback
 
 from sys import exit
-from typing import Dict
+from typing import Any, Dict, Optional
 
 from gloome.utils import *
 
@@ -122,6 +122,7 @@ class Config:
                      'isOptimizeAlpha': int(self.CURRENT_ARGS.is_optimize_alpha),
                      'isOptimizeBL': int(self.CURRENT_ARGS.is_optimize_bl),
                      'isOptimizeBLPerBranch': int(self.CURRENT_ARGS.is_optimize_bl_per_branch),
+                     'optimizationMethod': self.CURRENT_ARGS.optimization_method,
                      'isDoNotUseCoPAP': int(self.CURRENT_ARGS.is_do_not_use_copap),
                      'fileInteractiveTreeHtml': int(self.CURRENT_ARGS.file_interactive_tree_html),
                      'fileNewickTreePng': int(self.CURRENT_ARGS.file_newick_tree_png),
@@ -295,7 +296,8 @@ class Config:
                                         self.CURRENT_ARGS.file_all_nodes_fasta,
                                         self.CURRENT_ARGS.file_phylogenetic_distance_matrix_svg,
                                         self.CURRENT_ARGS.file_sequence_identity_matrix_svg,
-                                        self.CURRENT_ARGS.file_binary_mapping_svg))
+                                        self.CURRENT_ARGS.file_binary_mapping_svg,
+                                        self.CURRENT_ARGS.optimization_method))
 
         if not self.CALCULATED_ARGS.err_list and self.VALIDATION_ACTIONS.get('set_root', False):
             try:
@@ -323,7 +325,9 @@ class Config:
                                            is_optimize_pi_average=self.CURRENT_ARGS.is_optimize_pi_average,
                                            is_optimize_alpha=self.CURRENT_ARGS.is_optimize_alpha,
                                            is_optimize_bl=self.CURRENT_ARGS.is_optimize_bl,
-                                           is_optimize_bl_per_branch=self.CURRENT_ARGS.is_optimize_bl_per_branch)
+                                           is_optimize_bl_per_branch=self.CURRENT_ARGS.is_optimize_bl_per_branch,
+                                           optimization_method=self.CURRENT_ARGS.optimization_method)
+                self.log_parameter_optimization(self.CALCULATED_ARGS.newick_tree.parameter_optimization)
             except ValueError:
                 self.CALCULATED_ARGS.err_list.append((f'MSA error',
                                                       f'Wrong MSA format. Please provide MSA in FASTA format.'))
@@ -359,6 +363,28 @@ class Config:
             self.JOB_LOGGER.info(f'Verification completed successfully\n')
 
         return not self.CALCULATED_ARGS.err_list
+
+    def log_parameter_optimization(self, record: Optional[Dict[str, Any]]) -> None:
+        """Log how the BL coefficient / pi_1 / alpha were fitted, and say plainly when one ended on a bound."""
+        if not record or not record.get('fitted parameters'):
+            return
+        values = ', '.join(f'{name}={record[name]:.6g} (bounds {record[f"{name} bounds"][0]:.3g}-'
+                           f'{record[f"{name} bounds"][1]:.3g})' for name in record['fitted parameters'])
+        steps = record.get('iterations', record.get('rounds'))
+        self.JOB_LOGGER.info(f'Parameter optimization ({record["method"]}): {values}; log-likelihood '
+                             f'{record["start log-likelihood"]:.4f} -> {record["log-likelihood"]:.4f} in {steps} '
+                             f'{"iterations" if "iterations" in record else "rounds"}'
+                             f'{"" if record["converged"] else " (did not converge)"}')
+        meaning = {'coefficient_bl': ('the data show almost no change on this tree',
+                                      'the characters are saturated: the scale of the tree cannot be estimated'),
+                   'alpha': ('the rate variation among characters cannot be estimated (rates very unequal)',
+                             'no detectable rate variation among characters'),
+                   'pi_1': ('almost no character is present', 'almost every character is present')}
+        for name in record['at bounds']:
+            lower, upper = record[f'{name} bounds']
+            side = 0 if abs(record[name] - lower) <= abs(record[name] - upper) else 1
+            self.JOB_LOGGER.info(f'Note: {name} ended on its {("lower", "upper")[side]} bound '
+                                 f'({(lower, upper)[side]:.3g}): {meaning[name][side]}.')
 
     def enable_default_actions(self):
         self.DEFAULT_ACTIONS.update({
@@ -474,6 +500,12 @@ class Config:
                             f'of one coefficient (takes precedence over is_optimize_bl) and write '
                             f'BranchLengthModels.tsv. Default is {int(self.CURRENT_ARGS.is_optimize_bl_per_branch)}.',
                             default=int(self.CURRENT_ARGS.is_optimize_bl_per_branch))
+        parser.add_argument('--optimization_method', dest='optimization_method', type=str, required=False,
+                            choices=[method for method, _ in OPTIMIZATION_METHODS],
+                            help=f'Specify how the BL coefficient, pi_1 and alpha are fitted (optional): "joint" (all '
+                            f'at once) or "cyclic" (one at a time, repeated until the log-likelihood stops '
+                            f'improving). Default is "{self.CURRENT_ARGS.optimization_method}".',
+                            default=self.CURRENT_ARGS.optimization_method)
         parser.add_argument('--is_do_not_use_copap', dest='is_do_not_use_copap', type=int, required=False,
                             help=f'Specify is_do_not_use_copap (optional). Default is '
                             f'{int(self.CURRENT_ARGS.is_do_not_use_copap)}.',
