@@ -389,8 +389,8 @@ def get_rooting_info(data: str) -> Dict[str, Any]:
 
 def check_data(*args) -> List[Tuple[str, str]]:
     err_list = []
-    newick_text = args[0].strip()
-    msa = args[1].strip()
+    newick_text = str(args[0]).strip()
+    msa = str(args[1]).strip()
     categories_quantity = int(args[2])
     alpha = float(args[3])
     pi_1 = float(args[4])
@@ -398,7 +398,7 @@ def check_data(*args) -> List[Tuple[str, str]]:
     probability_lg = float(args[6])
     number_lg = int(args[7])
     number_datasets = int(args[8])
-    e_mail = args[9]
+    e_mail = str(args[9])
     is_optimize_pi = bool(args[10])
     is_optimize_pi_average = bool(args[11])
     is_optimize_alpha = bool(args[12])
@@ -420,8 +420,8 @@ def check_data(*args) -> List[Tuple[str, str]]:
     file_table_of_attributes_tsv = bool(args[28])
     file_table_of_parsimony_and_homoplasy_scores_tsv = bool(args[29])
     file_phylogenetic_tree_nwk = bool(args[30])
-    rooting_method = args[31].strip().lower()
-    leaf = args[32].strip()
+    rooting_method = str(args[31]).strip().lower()
+    leaf = str(args[32]).strip()
     is_optimize_bl_per_branch = bool(args[33])
     file_branch_length_models_tsv = bool(args[34])
     branch_length_min_bound = float(args[35])
