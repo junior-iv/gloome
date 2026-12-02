@@ -420,7 +420,7 @@ def check_data(*args) -> List[Tuple[str, str]]:
     file_table_of_attributes_tsv = bool(args[28])
     file_table_of_parsimony_and_homoplasy_scores_tsv = bool(args[29])
     file_phylogenetic_tree_nwk = bool(args[30])
-    rooting_method = args[31].strip()
+    rooting_method = args[31].strip().lower()
     leaf = args[32].strip()
     is_optimize_bl_per_branch = bool(args[33])
     file_branch_length_models_tsv = bool(args[34])
