@@ -953,6 +953,8 @@ function makeTree(mode = 0) {
     const filePhylogeneticTreeNwk = document.getElementById(`filePhylogeneticTreeNwk`)
     const rootingMethod = document.getElementById(`rootingMethod`);
     const leaf = document.getElementById(`leaf`);
+    const optimizationMethod = document.getElementById(`optimizationMethod`).value.trim();
+
     const formData = new FormData();
     formData.append(`newickText`, newickText.value.trim());
     formData.append(`msaText`, msaText.value.trim());
@@ -988,7 +990,6 @@ function makeTree(mode = 0) {
     formData.append(`rootingMethod`, rootingMethod.value.trim());
     formData.append(`leaf`, leaf.value.trim());
     formData.append(`isOptimizeBLPerBranch`, `${+isOptimizeBLPerBranch.checked}`);
-    formData.append(`optimizationMethod`, document.getElementById(`optimizationMethod`).value.trim());
     formData.append(`fileBranchLengthModelsTsv`, `${+fileBranchLengthModelsTsv.checked}`);
     formData.append(`branchLengthMinBound`, branchLengthMinBound.value.trim());
     formData.append(`branchLengthMaxBound`, branchLengthMaxBound.value.trim());
@@ -996,6 +997,7 @@ function makeTree(mode = 0) {
     formData.append(`filePhylogeneticDistanceMatrixSvg`, `${+filePhylogeneticDistanceMatrixSvg.checked}`);
     formData.append(`fileSequenceIdentityMatrixSvg`, `${+fileSequenceIdentityMatrixSvg.checked}`);
     formData.append(`fileBinaryMappingSvg`, `${+fileBinaryMappingSvg.checked}`);
+    formData.append(`optimizationMethod`, optimizationMethod.value.trim());
 
     jsonTreeData = null
 
