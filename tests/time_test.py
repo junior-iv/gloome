@@ -1,43 +1,11 @@
 import linecache
 import csv
 
-from typing import Union, Any, List
-from pathlib import Path
 from json import dump
 from line_profiler import LineProfiler
-from gloome.tree.tree import Tree
-from gloome.services.service_functions import recompile_json, execute_all_actions
+from gloome.utils import *
 
-SELECTED_FILES = {'file_interactive_tree_html': True,
-                  'file_newick_tree_png': True,
-                  'file_branch_length_models_tsv': True,
-                  'file_table_of_coevolution_tsv': True,
-                  'file_simulated_datasets_fastas': True,
-                  'file_table_of_posterior_rates_tsv': True,
-                  'file_barplot_of_correlation_svg': True,
-                  'file_plot_distribution_of_correlation_svg': True,
-                  'file_plot_correlation_by_rate_bin_svg': True,
-                  'file_table_of_pearson_correlation_tsv': True,
-                  'file_table_of_nodes_tsv': True,
-                  'file_branch_position_probabilities_tsv': True,
-                  'file_table_of_branches_tsv': True,
-                  'file_log_likelihood_tsv': True,
-                  'file_table_of_attributes_tsv': True,
-                  'file_table_of_parsimony_and_homoplasy_scores_tsv': True,
-                  'file_phylogenetic_tree_nwk': True,
-                  'file_all_nodes_fasta': True,
-                  'file_phylogenetic_distance_matrix_svg': True,
-                  'file_sequence_identity_matrix_svg': True,
-                  'file_binary_mapping_svg': True}
-MAIN_ACTIONS = {'compute_likelihood_of_tree': False,
-                'draw_tree': True,
-                'create_all_file_types': False}
-MODE = ['draw_tree', 'compute_likelihood_of_tree', 'create_all_file_types', 'execute_all_actions']
-ROOTING_METHODS = [('mad', 'Minimal Ancestor Deviation'), ('mvr', 'Minimum Variance Rooting'),
-                   ('midpoint', 'Midpoint Rooting'), ('outgroup', 'Outgroup Rooting')]
-BIN_DIR = Path.cwd().parent
-
-use_line_profiler = False
+use_line_profiler = True
 
 check_file_creation_time = True
 check_correlation_calculation_time = True
@@ -61,36 +29,6 @@ number_lg = 1
 
 number_datasets = 100
 
-
-def draw_tree(newick_tree: Tree) -> Union[List[Any], str]:
-    result = [newick_tree.get_json_structure(),
-              newick_tree.get_json_structure(return_table=True),
-              newick_tree.get_columns_list_for_sorting(),
-              {'Size factor': min(1 + newick_tree.get_leaves_count() // 9, 6)},
-              newick_tree.get_json_structure(return_table=True, mode='branch'),
-              newick_tree.get_columns_list_for_sorting(mode='branch'),
-              {'Sequence length': len(tuple(newick_tree.msa.values())[0])}]
-
-    return result
-
-
-def read_file(current_file_path: Path) -> str:
-    if current_file_path.is_file():
-        with open(current_file_path, 'r', encoding='utf-8') as current_file:
-            return current_file.read()
-    return ''
-
-
-def write_file(current_file_path: Path, data: Union[str, Any]):
-    current_file_path = current_file_path.parent.joinpath(f'{current_file_path.stem}_new{current_file_path.suffix}')
-
-    with open(current_file_path, 'w', encoding='utf-8') as current_file:
-        if isinstance(data, str):
-            current_file.write(data)
-        else:
-            dump(data, current_file, indent=4, ensure_ascii=False)
-
-
 msa_file = dirname.joinpath('gloome/data/initial_data/msa/patternMSA0.msa')
 tree_file = dirname.joinpath('gloome/data/initial_data/tree/newickTree0.tree')
 file_path = dirname.joinpath('results/correlation_test')
@@ -111,6 +49,8 @@ tree_data = {'pi_1': pi_1,
 
 form_data = {'msaText': fasta_text,
              'newickText': newick_text,
+             'optimizationMethod': OPTIMIZATION_METHODS[0][0],
+             'optimizationMethods': OPTIMIZATION_METHODS,
              'isOptimizePi': is_optimize_pi,
              'isOptimizePiAverage': is_optimize_pi_average,
              'isOptimizeAlpha': is_optimize_alpha,

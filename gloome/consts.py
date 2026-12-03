@@ -8,13 +8,16 @@ from urllib import parse
 from importlib.resources import files
 
 from gloome.tree.tree import Tree
-from gloome.services.service_functions import check_data, execute_all_actions, recompile_json
+from gloome.services.service_functions import (check_data, execute_all_actions, recompile_json, FILE_LIST,
+                                               SELECTED_FILES, OPTIMIZATION_METHODS, read_file)
 
 load_dotenv()
 MODE = ['draw_tree', 'compute_likelihood_of_tree', 'create_all_file_types', 'execute_all_actions']
-ROOTING_METHODS = [('mad', 'Minimal Ancestor Deviation'), ('mvr', 'Minimum Variance Rooting'),
-                   ('midpoint', 'Midpoint Rooting'), ('outgroup', 'Outgroup Rooting')]
-OPTIMIZATION_METHODS = [('joint', 'all parameters at once'), ('cyclic', 'one at a time, until convergence')]
+ROOTING_METHODS = [('mad', 'Minimal Ancestor Deviation'),
+                   ('mvr', 'Minimum Variance Rooting'),
+                   ('midpoint', 'Midpoint Rooting'),
+                   ('outgroup', 'Outgroup Rooting'),
+                   ]
 IS_PRODUCTION = True
 MAX_CONTENT_LENGTH = 16 * 1000 * 1000 * 1000
 PREFIX = '/'

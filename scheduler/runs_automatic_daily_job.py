@@ -11,6 +11,8 @@ def read_file(file_path: str) -> str:
 file_number = 1
 kwargs = {'msaText': read_file(f'msa/patternMSA{file_number}.msa'),
           'newickText': read_file(f'tree/newickTree{file_number}.tree'),
+          'optimizationMethod': DEFAULT_ARGUMENTS.optimization_method,
+          'optimizationMethods': DEFAULT_ARGUMENTS.optimization_methods,
           'isOptimizePi': int(DEFAULT_ARGUMENTS.is_optimize_pi),
           'isOptimizePiAverage': int(DEFAULT_ARGUMENTS.is_optimize_pi_average),
           'isOptimizeAlpha': int(DEFAULT_ARGUMENTS.is_optimize_alpha),

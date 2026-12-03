@@ -11,7 +11,10 @@ from numpy import ndarray
 from gloome.tree.tree import Tree
 from gloome.services.design_functions import *
 
-OPTIMIZATION_METHODS = ('joint', 'cyclic')
+OPTIMIZATION_METHODS = [('joint', 'all parameters at once'),
+                        ('cyclic', 'one at a time, until convergence'),
+                        ]
+VALID_OPTIMIZATION_METHODS = tuple(method for method, _ in OPTIMIZATION_METHODS)
 FILE_NOTES_KEY = 'File notes'
 FILE_LIST = [
     'Log-likelihood (tsv)',
@@ -46,7 +49,7 @@ SELECTED_FILES = {'file_interactive_tree_html': True,
                   'file_newick_tree_png': True,
                   'file_phylogenetic_distance_matrix_svg': True,
                   'file_sequence_identity_matrix_svg': True,
-                  'file_binary_mapping_svg': False,
+                  'file_binary_mapping_svg': True,
                   'file_branch_length_models_tsv': True,
                   'file_table_of_coevolution_tsv': True,
                   'file_simulated_datasets_fastas': True,
@@ -448,9 +451,9 @@ def check_data(*args) -> List[Tuple[str, str]]:
         err_list.append((f'Branch lengths (BL) coefficient value error [ {coefficient_bl} ]',
                          f'The value must be between 0.00001 and 100000.'))
 
-    if optimization_method not in OPTIMIZATION_METHODS:
+    if optimization_method not in VALID_OPTIMIZATION_METHODS:
         err_list.append((f'Optimization method value error [ {optimization_method} ]',
-                         f'The value must be one of: {", ".join(OPTIMIZATION_METHODS)}.'))
+                         f'The value must be one of: {", ".join(VALID_OPTIMIZATION_METHODS)}.'))
 
     if not isinstance(branch_length_min_bound, float) or not 0.0001 <= branch_length_min_bound <= 1.0:
         err_list.append((f'Minimum branch length value error [ {branch_length_min_bound} ]',
