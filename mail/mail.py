@@ -52,10 +52,11 @@ class MailSenderSMTPLib:
             self.add_attachment_to_email(attachment_path, message)
             return ''
         else:
-            suffixes = ('txt', 'csv', 'tsv', 'nwk', 'tree', 'dot', 'fasta', 'fastas', 'log', 'png', 'svg', 'jpeg',
-                        'jpg', 'html', 'htm', 'json', 'zip', 'rar', '7z', 'gz', 'tgz', 'tar', 'pdf', 'doc', 'dot',
-                        'wiz', 'docx', 'xls', 'xlt', 'xla', 'xlsx', 'ppt', 'pps', 'pps', 'pptx', 'ppsx')
-            mode = 'view' if attachment_path.suffix[1:] in suffixes else 'download'
+            # suffixes = ('txt', 'csv', 'tsv', 'nwk', 'tree', 'dot', 'fasta', 'fastas', 'log', 'png', 'svg', 'jpeg',
+            #             'jpg', 'html', 'htm', 'json', 'zip', 'rar', '7z', 'gz', 'tgz', 'tar', 'pdf', 'doc', 'dot',
+            #             'wiz', 'docx', 'xls', 'xlt', 'xla', 'xlsx', 'ppt', 'pps', 'pps', 'pptx', 'ppsx')
+            # mode = 'view' if attachment_path.suffix[1:] in suffixes else 'download'
+            mode = 'download'
             file_name = FILE_NAME_DICTIONARY.get(attachment_path.name, '')
             if not file_name:
                 if attachment_path.name in (f'{self.name}.log', ):
