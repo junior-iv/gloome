@@ -63,6 +63,7 @@ class MailSenderSMTPLib:
                     file_name = FILE_NAME_DICTIONARY.get('LogFile.log', '')
                 elif attachment_path.name in (f'{self.name}.zip', ):
                     file_name = FILE_NAME_DICTIONARY.get('Archive.zip', '')
+            file_name = file_name.replace(attachment_path.suffix[1:],  attachment_path.name)
             return (f'\n<a href="{WEBSERVER_URL}/get_file?file_path={str(attachment_path).replace("/", "%2F")}'
                     f'&mode={mode}" target="_blank">{file_name}</a>')
 
