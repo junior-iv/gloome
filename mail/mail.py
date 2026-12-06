@@ -47,7 +47,7 @@ class MailSenderSMTPLib:
                 if hasattr(self, key):
                     setattr(self, key, value)
 
-    def create_attachments(self, attachment_path: Path, message: MIMEMultipart, use_attachments: bool = False):
+    def create_attachments(self, attachment_path: Path, message: MIMEMultipart, use_attachments: bool = False) -> str:
         if use_attachments:
             self.add_attachment_to_email(attachment_path, message)
             return ''
@@ -56,8 +56,14 @@ class MailSenderSMTPLib:
                         'jpg', 'html', 'htm', 'json', 'zip', 'rar', '7z', 'gz', 'tgz', 'tar', 'pdf', 'doc', 'dot',
                         'wiz', 'docx', 'xls', 'xlt', 'xla', 'xlsx', 'ppt', 'pps', 'pps', 'pptx', 'ppsx')
             mode = 'view' if attachment_path.suffix[1:] in suffixes else 'download'
+            file_name = FILE_NAME_DICTIONARY.get(attachment_path.name, '')
+            if not file_name:
+                if attachment_path.name in (f'{self.name}.log', ):
+                    file_name = FILE_NAME_DICTIONARY.get('LogFile.log', '')
+                elif attachment_path.name in (f'{self.name}.zip', ):
+                    file_name = FILE_NAME_DICTIONARY.get('Archive.zip', '')
             return (f'\n<a href="{WEBSERVER_URL}/get_file?file_path={str(attachment_path).replace("/", "%2F")}'
-                    f'&mode={mode}" target="_blank">{attachment_path}</a>')
+                    f'&mode={mode}" target="_blank">{file_name}</a>')
 
     def send_email(self, subject: str, attachments: Optional[Union[List[Path], Dict[str, List[Path]]]],
                    body: str, use_attachments: bool = False, receiver: Optional[str] = None, is_error: bool = False
@@ -124,7 +130,9 @@ class MailSenderSMTPLib:
                    f'{current_time()}')
         body = f'{subject}\n'
         attachments = [log_file]
-        for entry in results_files.iterdir():
+        order_map = {name: index for index, name in enumerate(FILE_NAME_DICTIONARY)}
+        sorted_files = sorted(results_files.iterdir(), key=lambda f: (order_map.get(f.name, float('inf')), f.name))
+        for entry in sorted_files:
             self.add_attachment_to_list(entry, attachments, excluded, included)
         self.send_email(subject, attachments, body, use_attachments, is_error=job_state in ('FAILED', 'EXPIRED'))
 
@@ -149,7 +157,7 @@ class MailSenderSMTPLib:
             self.send_email(subject, attachments, body, use_attachments, receiver)
 
     @staticmethod
-    def create_link_to_results(result_path: Union[Path, str]):
+    def create_link_to_results(result_path: Union[Path, str]) -> str:
         return f'\n<a href="{result_path}" target="_blank">{result_path}</a>'
 
     @staticmethod

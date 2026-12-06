@@ -8,8 +8,8 @@ from urllib import parse
 from importlib.resources import files
 
 from gloome.tree.tree import Tree
-from gloome.services.service_functions import (check_data, execute_all_actions, recompile_json, FILE_LIST,
-                                               SELECTED_FILES, OPTIMIZATION_METHODS, read_file)
+from gloome.services.service_functions import (check_data, execute_all_actions, recompile_json, OPTIMIZATION_METHODS,
+                                               FILE_LIST, FILE_NAME_DICTIONARY, read_file, loads_json, create_file)
 
 load_dotenv()
 MODE = ['draw_tree', 'compute_likelihood_of_tree', 'create_all_file_types', 'execute_all_actions']

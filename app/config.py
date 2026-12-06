@@ -3,7 +3,6 @@ import requests
 from time import sleep
 from typing import Set, Any
 
-from gloome.services.service_functions import read_file, loads_json, create_file
 from mail.mail import *
 
 # Terminal Slurm job states other than COMPLETED, with the message shown to the user when the job did not leave its
@@ -381,7 +380,8 @@ class WebConfig:
                                                       use_attachments=self.USE_ATTACHMENTS,
                                                       log_file=Path(self.JOB_LOGGER.handlers[-1].baseFilename),
                                                       included=('.json', '.zip', '.log', '.html', '.png', '.tsv',
-                                                                '.nwk', '.fasta', '.fastas', '.svg', ))
+                                                                '.nwk', '.fasta', '.fastas', '.svg', ),
+                                                      excluded=('result.json', ))
 
                 return 'OK'
 
