@@ -79,10 +79,14 @@ class MailSenderSMTPLib:
             if is_error:
                 link_to_results = ''
             else:
-                link_to_results = f'<br><br>Link:<br>{self.create_link_to_results(f"{self.results}/{self.name}")}'
-            body += f'{link_to_results}<br><br>Result files:'
+                link_to_results = (f'<br><br><b>View the results online:</b><br>'
+                                   f'{self.create_link_to_results(f"{self.results}/{self.name}")}')
+            body += (f'{link_to_results}<br><br><b>Download the result files: click any file name below to open or '
+                     f'download it. To get all the files at once, download the Archive ({self.name}.zip) at the end '
+                     f'of the list.</b>')
             for attachment_path in attachments:
                 body += f'<br>{self.create_attachments(attachment_path, message, use_attachments)}'
+            body += f'<br><b>The files are kept on the server for 90 days.</b>'
         elif isinstance(attachments, dict):
             for key, value in attachments.items():
                 body += f'<br>{key}:'
@@ -119,8 +123,8 @@ class MailSenderSMTPLib:
 
     def send_info_by_email(self, **kwargs) -> None:
         self.set_attributes(**kwargs)
-        subject = f'{WEBSERVER_NAME_CAPITAL} job #{self.name} by {self.receiver} has started at {current_time()}'
-        body = f'{subject}\n'
+        subject = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} has started'
+        body = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} has started at {current_time(short=False)}\n'
         self.send_email(subject, None, body, False)
 
     def send_results_by_email(self, results_files: Path, log_file: Path,
@@ -128,9 +132,8 @@ class MailSenderSMTPLib:
                               included: Optional[Union[Tuple[str, ...], List[str], str]] = None,
                               job_state: str = '', use_attachments: bool = False, **kwargs) -> None:
         self.set_attributes(**kwargs)
-        subject = (f'{WEBSERVER_NAME_CAPITAL} job {self.name} by {self.receiver} is {job_state.lower()} at '
-                   f'{current_time()}')
-        body = f'{subject}\n'
+        subject = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} is {job_state.lower()}'
+        body = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} is {job_state.lower()} {current_time(short=False)}\n'
         attachments = [log_file]
         order_map = {name: index for index, name in enumerate(FILE_NAME_DICTIONARY)}
         sorted_files = sorted(results_files.iterdir(), key=lambda f: (order_map.get(f.name, float('inf')), f.name))

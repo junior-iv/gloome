@@ -33,9 +33,10 @@ def init_dir_path():
     chdir(LOGS_DIR)
 
 
-def current_time() -> str:
+def current_time(short: bool = True) -> str:
     now = datetime.datetime.now()
-    return now.strftime("%H:%M:%S %Y-%m-%d")
+    datetime_format = '%H:%M:%S %Y-%m-%d' if short else f'{now.day} %B %Y at %H:%M:%S'
+    return now.strftime(datetime_format)
 
 
 def check_dir(file_path: Path, **kwargs) -> None:
