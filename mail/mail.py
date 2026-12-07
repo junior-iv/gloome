@@ -63,7 +63,7 @@ class MailSenderSMTPLib:
                     file_name = FILE_NAME_DICTIONARY.get('LogFile.log', '')
                 elif attachment_path.name in (f'{self.name}.zip', ):
                     file_name = FILE_NAME_DICTIONARY.get('Archive.zip', '')
-            file_name = file_name.replace(attachment_path.suffix[1:],  attachment_path.name)
+            file_name = file_name.replace(f'({attachment_path.suffix[1:]})',  f'({attachment_path.name})')
             return (f'\n<a href="{WEBSERVER_URL}/get_file?file_path={str(attachment_path).replace("/", "%2F")}'
                     f'&mode={mode}" target="_blank">{file_name}</a>')
 
@@ -119,7 +119,7 @@ class MailSenderSMTPLib:
 
     def send_info_by_email(self, **kwargs) -> None:
         self.set_attributes(**kwargs)
-        subject = f'{WEBSERVER_NAME_CAPITAL} job {self.name} by {self.receiver} has started at {current_time()}'
+        subject = f'{WEBSERVER_NAME_CAPITAL} job #{self.name} by {self.receiver} has started at {current_time()}'
         body = f'{subject}\n'
         self.send_email(subject, None, body, False)
 
@@ -158,9 +158,8 @@ class MailSenderSMTPLib:
         for receiver in self.report_receivers:
             self.send_email(subject, attachments, body, use_attachments, receiver)
 
-    @staticmethod
-    def create_link_to_results(result_path: Union[Path, str]) -> str:
-        return f'\n<a href="{result_path}" target="_blank">{result_path}</a>'
+    def create_link_to_results(self, result_path: Union[Path, str]) -> str:
+        return f'\n<a href="{result_path}" target="_blank">{WEBSERVER_NAME_CAPITAL} job #{self.name} result</a>'
 
     @staticmethod
     def add_attachment_to_list(entry: Path, attachments: List[Path],
@@ -180,8 +179,7 @@ class MailSenderSMTPLib:
             part.set_payload(attachment.read().strip())
 
         encoders.encode_base64(part)
-        part.add_header(
-            'Content-Disposition',
-            f'attachment; filename= {attachment_path.name}',
-        )
+        part.add_header('Content-Disposition',
+                        f'attachment; filename= {attachment_path.name}',
+                        )
         message.attach(part)
