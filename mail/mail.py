@@ -79,14 +79,14 @@ class MailSenderSMTPLib:
             if is_error:
                 link_to_results = ''
             else:
-                link_to_results = (f'<br><br><b>View the results online:</b><br>'
+                link_to_results = (f'<br><br><b>View the results online:</b><br><br>'
                                    f'{self.create_link_to_results(f"{self.results}/{self.name}")}')
-            body += (f'{link_to_results}<br><br><b>Download the result files: click any file name below to open or '
+            body += (f'{link_to_results}<br><br><b>Download the result files:</b> click any file name below to open or '
                      f'download it. To get all the files at once, download the Archive ({self.name}.zip) at the end '
-                     f'of the list.</b>')
+                     f'of the list.<br>')
             for attachment_path in attachments:
                 body += f'<br>{self.create_attachments(attachment_path, message, use_attachments)}'
-            body += f'<br><b>The files are kept on the server for 90 days.</b>'
+            body += f'<br><br><b>The files are kept on the server for 90 days.</b>'
         elif isinstance(attachments, dict):
             for key, value in attachments.items():
                 body += f'<br><b>{key}:</b>'
