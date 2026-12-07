@@ -35,7 +35,7 @@ def init_dir_path():
 
 def current_time(short: bool = True) -> str:
     now = datetime.datetime.now()
-    datetime_format = '%H:%M:%S %Y-%m-%d' if short else f'{now.day} %B %Y at %H:%M:%S'
+    datetime_format = '%H:%M:%S %Y-%m-%d' if short else f'on {now.day} %B %Y at %H:%M:%S'
     return now.strftime(datetime_format)
 
 

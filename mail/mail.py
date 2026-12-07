@@ -89,7 +89,7 @@ class MailSenderSMTPLib:
             body += f'<br><b>The files are kept on the server for 90 days.</b>'
         elif isinstance(attachments, dict):
             for key, value in attachments.items():
-                body += f'<br>{key}:'
+                body += f'<br><b>{key}:</b>'
                 for attachment_path in value:
                     if key == 'successful runs':
                         attachment_path = self.create_link_to_results(attachment_path)
@@ -124,7 +124,7 @@ class MailSenderSMTPLib:
     def send_info_by_email(self, **kwargs) -> None:
         self.set_attributes(**kwargs)
         subject = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} has started'
-        body = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} has started at {current_time(short=False)}\n'
+        body = f'<b>{subject} {current_time(short=False)}</b>\n'
         self.send_email(subject, None, body, False)
 
     def send_results_by_email(self, results_files: Path, log_file: Path,
@@ -133,7 +133,7 @@ class MailSenderSMTPLib:
                               job_state: str = '', use_attachments: bool = False, **kwargs) -> None:
         self.set_attributes(**kwargs)
         subject = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} is {job_state.lower()}'
-        body = f'{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} is {job_state.lower()} {current_time(short=False)}\n'
+        body = f'<b>{subject} {current_time(short=False)}</b>\n'
         attachments = [log_file]
         order_map = {name: index for index, name in enumerate(FILE_NAME_DICTIONARY)}
         sorted_files = sorted(results_files.iterdir(), key=lambda f: (order_map.get(f.name, float('inf')), f.name))
@@ -146,8 +146,8 @@ class MailSenderSMTPLib:
                             included: Optional[Union[Tuple[str, ...], List[str], str]] = None,
                             use_attachments: bool = False, **kwargs) -> None:
         self.set_attributes(**kwargs)
-        subject = f'{WEBSERVER_NAME_CAPITAL} Daily Jobs Report'
-        body = f'{subject}\n'
+        subject = f'{WEBSERVER_NAME_CAPITAL.upper()} Daily Jobs Report'
+        body = f'<b>{subject}</b>\n'
         attachments = {'successful runs': [], 'failed runs': [], 'incomplete runs': []}
         for entry in self.log_files_dir.iterdir():
             if start_date <= entry.stat().st_ctime < end_date and bool(re.fullmatch(r'\d{14}\.log', entry.name)):
@@ -162,7 +162,7 @@ class MailSenderSMTPLib:
             self.send_email(subject, attachments, body, use_attachments, receiver)
 
     def create_link_to_results(self, result_path: Union[Path, str]) -> str:
-        return f'\n<a href="{result_path}" target="_blank">{WEBSERVER_NAME_CAPITAL} job #{self.name} result</a>'
+        return f'\n<a href="{result_path}" target="_blank">{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} result</a>'
 
     @staticmethod
     def add_attachment_to_list(entry: Path, attachments: List[Path],
