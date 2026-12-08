@@ -162,7 +162,10 @@ class MailSenderSMTPLib:
             self.send_email(subject, attachments, body, use_attachments, receiver)
 
     def create_link_to_results(self, result_path: Union[Path, str]) -> str:
-        return f'\n<a href="{result_path}" target="_blank">{WEBSERVER_NAME_CAPITAL.upper()} job #{self.name} result</a>'
+        if isinstance(result_path, str):
+            result_path = Path(result_path)
+        return (f'\n<a href="{result_path}" target="_blank">{WEBSERVER_NAME_CAPITAL.upper()} job '
+                f'#{result_path.name} result</a>')
 
     @staticmethod
     def add_attachment_to_list(entry: Path, attachments: List[Path],
