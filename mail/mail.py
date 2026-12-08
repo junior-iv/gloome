@@ -89,9 +89,9 @@ class MailSenderSMTPLib:
             body += f'<br><br><b>The files are kept on the server for 90 days.</b>'
         elif isinstance(attachments, dict):
             for key, value in attachments.items():
-                body += f'<br><b>{key}:</b>'
+                body += f'<br><br><b>{key}:</b>'
                 for attachment_path in value:
-                    if key == 'successful runs':
+                    if key == 'Successful runs':
                         attachment_path = self.create_link_to_results(attachment_path)
                     else:
                         attachment_path = self.create_attachments(attachment_path, message, use_attachments)
@@ -148,16 +148,16 @@ class MailSenderSMTPLib:
         self.set_attributes(**kwargs)
         subject = f'{WEBSERVER_NAME_CAPITAL.upper()} Daily Jobs Report'
         body = f'<b>{subject}</b>\n'
-        attachments = {'successful runs': [], 'failed runs': [], 'incomplete runs': []}
+        attachments = {'Successful runs': [], 'Failed runs': [], 'Incomplete runs': []}
         for entry in self.log_files_dir.iterdir():
             if start_date <= entry.stat().st_ctime < end_date and bool(re.fullmatch(r'\d{14}\.log', entry.name)):
                 process_id = entry.stem
                 if self.out_dir.joinpath(process_id).joinpath(f'GLOOME_{process_id}.END_FAIL').exists():
-                    self.add_attachment_to_list(entry, attachments.get('failed runs'), excluded, included)
+                    self.add_attachment_to_list(entry, attachments.get('Failed runs'), excluded, included)
                 elif self.out_dir.joinpath(process_id).joinpath(f'GLOOME_{process_id}.END_OK').exists():
-                    attachments.get('successful runs').append(f'{self.results}/{process_id}')
+                    attachments.get('Successful runs').append(f'{self.results}/{process_id}')
                 else:
-                    self.add_attachment_to_list(entry, attachments.get('incomplete runs'), excluded, included)
+                    self.add_attachment_to_list(entry, attachments.get('Incomplete runs'), excluded, included)
         for receiver in self.report_receivers:
             self.send_email(subject, attachments, body, use_attachments, receiver)
 
