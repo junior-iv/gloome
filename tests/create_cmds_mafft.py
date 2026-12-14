@@ -19,6 +19,6 @@ with open(cmds_list, 'w') as f:
             env_activate = 'conda activate /groups/pupko/kseniap/miniconda3/envs/Sparta2_env'
             script = 'mafft '
             script = script + ' '.join(options)
-            output_file = OUTPUT_DIR / f'{code}_mft.fasta'
+            output_file = OUTPUT_DIR / f'{code}_mafft{file.suffix}'
             cmd = f'cd /gloome/tests/; {env_activate}; {script} {file} > {output_file}\t{job_name}\n'
             f.write(cmd)
